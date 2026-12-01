@@ -266,7 +266,6 @@ Jelaskan setiap fitur/kolom yang ada dalam dataset.
 
 Fokus utama pemodelan adalah kolom `text_caption` sebagai fitur input dan `label` sebagai target prediksi. Kolom `platform` digunakan sebagai kunci stratifikasi saat pembagian data agar distribusi asal platform tetap seimbang di setiap subset. Kolom `id` dan `image_path` tidak digunakan dalam pemodelan karena penelitian ini berfokus pada klasifikasi teks.
 
-
 ### 4.3 Kondisi Data
 
 Jelaskan kondisi dan permasalahan data:
@@ -300,21 +299,21 @@ Jelaskan kondisi dan permasalahan data:
 ![Distribusi Kelas Target per Platform](../reports/figures/01_class_distribution_platform.png)
 
 **Insight:**  
-Platform YouTube menyumbang jumlah data terbanyak (6.219 data), diikuti X (2.167 data), TikTok (1.442 data), dan Facebook (1.419 data). Karena rasio label `0` dan `1` berbeda di tiap platform, pembagian data perlu menggunakan *stratified split* berbasis gabungan `platform` dan `label` agar setiap subset mewakili seluruh platform secara proporsional.
+Platform YouTube menyumbang jumlah data terbanyak (6.219 data), diikuti X (2.167 data), TikTok (1.442 data), dan Facebook (1.419 data). Karena rasio label `0` dan `1` berbeda di tiap platform, pembagian data perlu menggunakan _stratified split_ berbasis gabungan `platform` dan `label` agar setiap subset mewakili seluruh platform secara proporsional.
 
 #### Visualisasi 2: Distribusi Panjang Kata per Kelas
 
 ![Distribusi Panjang Kata per Kelas](../reports/figures/02_word_length_distribution.png)
 
 **Insight:**  
-Sebaran jumlah kata berbentuk menceng ke kanan dengan nilai median 11 kata, di mana mayoritas komentar maupun caption memiliki panjang di bawah 50 kata. Penetapan batas *padding* sebesar **100 kata** pada model LSTM sudah mencakup hampir seluruh distribusi utama dokumen tanpa terbebani *outlier* hingga 1.371 kata.
+Sebaran jumlah kata berbentuk menceng ke kanan dengan nilai median 11 kata, di mana mayoritas komentar maupun caption memiliki panjang di bawah 50 kata. Penetapan batas _padding_ sebesar **100 kata** pada model LSTM sudah mencakup hampir seluruh distribusi utama dokumen tanpa terbebani _outlier_ hingga 1.371 kata.
 
 #### Visualisasi 3: Top 15 Kata Paling Sering Muncul per Kelas
 
 ![Top 15 Kata Paling Sering Muncul per Kelas](../reports/figures/03_top_ngrams_comparison.png)
 
 **Insight:**  
-Pada kelas **Promosi Judi Online**, kata yang paling mendominasi adalah istilah teknis dan ajakan permainan seperti *slot* (6.954 kali), *gacor* (5.374 kali), *pola* (3.133 kali), *maxwin* (2.530 kali), dan *olympus* (1.700 kali). Sebaliknya, kata umum seperti *judi* (531 kali), *judol* (431 kali), dan *online* (398 kali) justru banyak muncul pada kelas **Bukan Promosi (0)** dalam konteks diskusi umum atau berita. Perbedaan kosakata yang kontras ini menunjukkan bahwa fitur berbasis pembobotan kata (TF-IDF) maupun urutan kata (LSTM) sangat sesuai untuk membedakan kedua kelas.
+Pada kelas **Promosi Judi Online**, kata yang paling mendominasi adalah istilah teknis dan ajakan permainan seperti _slot_ (6.954 kali), _gacor_ (5.374 kali), _pola_ (3.133 kali), _maxwin_ (2.530 kali), dan _olympus_ (1.700 kali). Sebaliknya, kata umum seperti _judi_ (531 kali), _judol_ (431 kali), dan _online_ (398 kali) justru banyak muncul pada kelas **Bukan Promosi (0)** dalam konteks diskusi umum atau berita. Perbedaan kosakata yang kontras ini menunjukkan bahwa fitur berbasis pembobotan kata (TF-IDF) maupun urutan kata (LSTM) sangat sesuai untuk membedakan kedua kelas.
 
 ---
 
@@ -325,23 +324,26 @@ Bagian ini menjelaskan **semua** proses transformasi dan preprocessing data yang
 ### 5.1 Data Cleaning
 
 **Aktivitas:**
+
 1. **Penggabungan Dataset & Reset ID:** Menggabungkan `hf_dataset.csv` (5.028 data) dan `youtube_comments_dataset.csv` (6.219 data) menjadi 11.247 data, lalu memperbarui urutan kolom `id` dari `1` hingga `11.247` agar tidak terjadi tabrakan nomor indeks.
 2. **Konversi Tipe Data Target:** Mengubah tipe data kolom `label` dari `float64` (`0.0` dan `1.0`) menjadi `int64` (`0` dan `1`) agar sesuai dengan format target klasifikasi biner.
-3. **Normalisasi Unicode (`NFKC`):** Menerapkan `unicodedata.normalize('NFKC')` untuk mengonversi karakter *stylized Unicode* (seperti `𝐁𝐀𝐑𝐃𝐈𝟒𝐃`) menjadi huruf alfabet standar.
-4. **Pembersihan Noise & Normalisasi Leetspeak:** Mengubah teks menjadi huruf kecil (*lowercase*), menghapus tautan URL, `@mention`, emoji, serta tanda baca non-alfabet, dan menerjemahkan angka penyamaran pada kata campuran huruf-angka (`4`→`a`, `3`→`e`, `1`→`i`, `0`→`o`, `5`→`s`, `7`→`t`) agar kata seperti `g4cor` terbaca sebagai `gacor`.
+3. **Normalisasi Unicode (`NFKC`):** Menerapkan `unicodedata.normalize('NFKC')` untuk mengonversi karakter _stylized Unicode_ (seperti `𝐁𝐀𝐑𝐃𝐈𝟒𝐃`) menjadi huruf alfabet standar.
+4. **Pembersihan Noise & Normalisasi Leetspeak:** Mengubah teks menjadi huruf kecil (_lowercase_), menghapus tautan URL, `@mention`, emoji, serta tanda baca non-alfabet, dan menerjemahkan angka penyamaran pada kata campuran huruf-angka (`4`→`a`, `3`→`e`, `1`→`i`, `0`→`o`, `5`→`s`, `7`→`t`) agar kata seperti `g4cor` terbaca sebagai `gacor`.
 5. **Penghapusan Baris Kosong & Deduplikasi:** Menghapus **114 baris** yang menjadi kosong setelah pembersihan (teks yang semula hanya berisi tautan atau emoji) serta **575 baris duplikat**, sehingga menyisakan **10.558 data unik bersih**.
 
 ### 5.2 Feature Engineering
 
 **Aktivitas:**
-1. **Ekstraksi Fitur TF-IDF (Unigram & Bigram):** Untuk model *Multinomial Naive Bayes* dan *Random Forest*, teks bersih diekstraksi menggunakan `TfidfVectorizer(max_features=5000, ngram_range=(1, 2))` agar model mampu menangkap bobot kata tunggal sekaligus frasa kunci dua kata (seperti *"slot gacor"* atau *"bonus member"*).
-2. **Tokenisasi Sekuens Integer:** Untuk model *Deep Learning* (LSTM), setiap kata dikonversi menjadi indeks bilangan bulat menggunakan Keras `Tokenizer(num_words=10000, oov_token="<OOV>")`.
+
+1. **Ekstraksi Fitur TF-IDF (Unigram & Bigram):** Untuk model _Multinomial Naive Bayes_ dan _Random Forest_, teks bersih diekstraksi menggunakan `TfidfVectorizer(max_features=5000, ngram_range=(1, 2))` agar model mampu menangkap bobot kata tunggal sekaligus frasa kunci dua kata (seperti _"slot gacor"_ atau _"bonus member"_).
+2. **Tokenisasi Sekuens Integer:** Untuk model _Deep Learning_ (LSTM), setiap kata dikonversi menjadi indeks bilangan bulat menggunakan Keras `Tokenizer(num_words=10000, oov_token="<OOV>")`.
 
 ### 5.3 Data Transformation
 
 **Aktivitas:**
+
 1. **Case Folding & Filtering Karakter:** Seluruh teks diseragamkan menjadi huruf kecil dan disaring hanya menyisakan karakter alfabet (`a-z`) serta spasi.
-2. **Sequence Padding & Truncating:** Untuk menyamakan dimensi input pada layer *Embedding* LSTM, seluruh urutan token diseragamkan panjangnya menjadi **100 token** (`maxlen=100`, `padding='post'`). Pemilihan batas 100 token didasarkan pada hasil EDA di mana ~95% dokumen bersih memiliki panjang $\le 100$ kata.
+2. **Sequence Padding & Truncating:** Untuk menyamakan dimensi input pada layer _Embedding_ LSTM, seluruh urutan token diseragamkan panjangnya menjadi **100 token** (`maxlen=100`, `padding='post'`). Pemilihan batas 100 token didasarkan pada hasil EDA di mana ~95% dokumen bersih memiliki panjang $\le 100$ kata.
 
 ### 5.4 Data Splitting
 
@@ -352,20 +354,20 @@ Sebanyak **10.558 data bersih** dibagi menggunakan **Stratified Split** berdasar
 - **Test set:** 10% (**1.056 sampel** — Label `0`: 610 [57,77%], Label `1`: 446 [42,23%])
 
 **Alasan Pemilihan Strategi Splitting:**  
-Rasio **80 : 10 : 10** dipilih agar porsi 80% (8.446 sampel) memberikan cakupan kosakata yang memadai bagi pelatihan LSTM dan Random Forest, sementara masing-masing 10% (1.056 sampel) sudah representatif untuk validasi (*tuning* dan *EarlyStopping*) serta pengujian akhir (*test set*). Penggunaan *stratified split* berbasis gabungan `platform` dan `label` menjamin proporsi kelas target maupun asal platform tetap seragam di setiap subset, dan `random_state=42` menjamin hasil pembagian bersifat *reproducible*. Seluruh proses *fitting* `TfidfVectorizer` dan `Tokenizer` dilakukan **hanya pada training set** untuk mencegah *data leakage*.
+Rasio **80 : 10 : 10** dipilih agar porsi 80% (8.446 sampel) memberikan cakupan kosakata yang memadai bagi pelatihan LSTM dan Random Forest, sementara masing-masing 10% (1.056 sampel) sudah representatif untuk validasi (_tuning_ dan _EarlyStopping_) serta pengujian akhir (_test set_). Penggunaan _stratified split_ berbasis gabungan `platform` dan `label` menjamin proporsi kelas target maupun asal platform tetap seragam di setiap subset, dan `random_state=42` menjamin hasil pembagian bersifat _reproducible_. Seluruh proses _fitting_ `TfidfVectorizer` dan `Tokenizer` dilakukan **hanya pada training set** untuk mencegah _data leakage_.
 
 ### 5.5 Data Balancing
 
-Tidak dilakukan teknik *oversampling* sintetis (seperti SMOTE) maupun *undersampling* karena rasio kelas pada data latih sudah relatif seimbang (**57,76% kelas 0** vs **42,24% kelas 1**).
+Tidak dilakukan teknik _oversampling_ sintetis (seperti SMOTE) maupun _undersampling_ karena rasio kelas pada data latih sudah relatif seimbang (**57,76% kelas 0** vs **42,24% kelas 1**).
 
 ### 5.6 Ringkasan Data Preparation
 
-| Langkah | Apa yang Dilakukan | Mengapa Penting | Bagaimana Implementasinya |
-| :--- | :--- | :--- | :--- |
-| **1. Integrasi & Cleaning Teks** | Menggabungkan 2 dataset, normalisasi NFKC, *lowercase*, hapus URL/mention/simbol, dan konversi *leetspeak*. | Menyatukan sumber data dan menyamakan variasi penulisan spam judi online agar dikenali sebagai fitur yang sama. | Menggunakan `pd.concat()`, modul `unicodedata`, dan regex (`re`) dalam fungsi `bersihkan_teks()`. |
-| **2. Deduplikasi & Filtering** | Menghapus 114 baris kosong dan 575 duplikat setelah pembersihan (tersisa 10.558 data). | Mencegah teks kembar bocor ke *validation/test set* yang dapat membuat skor evaluasi bias. | Menggunakan `.drop_duplicates(subset=["clean_text"])` pada Pandas. |
-| **3. Stratified Splitting** | Membagi data menjadi 8.446 *train*, 1.056 *val*, dan 1.056 *test* berdasarkan `platform` + `label`. | Menjaga proporsi kelas (~57,8% : 42,2%) dan komposisi platform tetap merata di setiap subset. | Menggunakan `train_test_split(..., stratify=df_clean["strat_key"], random_state=42)`. |
-| **4. TF-IDF & Sequence Padding** | Pembobotan TF-IDF (5.000 fitur, unigram-bigram) dan tokenisasi + *padding* (panjang 100). | Mengubah teks tidak terstruktur menjadi representasi numerik bagi model ML klasik dan LSTM tanpa *data leakage*. | `TfidfVectorizer` dan Keras `Tokenizer` di-*fit* hanya pada `train_df`, lalu di-*transform* ke `val_df` dan `test_df`. |
+| Langkah                          | Apa yang Dilakukan                                                                                          | Mengapa Penting                                                                                                  | Bagaimana Implementasinya                                                                                              |
+| :------------------------------- | :---------------------------------------------------------------------------------------------------------- | :--------------------------------------------------------------------------------------------------------------- | :--------------------------------------------------------------------------------------------------------------------- |
+| **1. Integrasi & Cleaning Teks** | Menggabungkan 2 dataset, normalisasi NFKC, _lowercase_, hapus URL/mention/simbol, dan konversi _leetspeak_. | Menyatukan sumber data dan menyamakan variasi penulisan spam judi online agar dikenali sebagai fitur yang sama.  | Menggunakan `pd.concat()`, modul `unicodedata`, dan regex (`re`) dalam fungsi `bersihkan_teks()`.                      |
+| **2. Deduplikasi & Filtering**   | Menghapus 114 baris kosong dan 575 duplikat setelah pembersihan (tersisa 10.558 data).                      | Mencegah teks kembar bocor ke _validation/test set_ yang dapat membuat skor evaluasi bias.                       | Menggunakan `.drop_duplicates(subset=["clean_text"])` pada Pandas.                                                     |
+| **3. Stratified Splitting**      | Membagi data menjadi 8.446 _train_, 1.056 _val_, dan 1.056 _test_ berdasarkan `platform` + `label`.         | Menjaga proporsi kelas (~57,8% : 42,2%) dan komposisi platform tetap merata di setiap subset.                    | Menggunakan `train_test_split(..., stratify=df_clean["strat_key"], random_state=42)`.                                  |
+| **4. TF-IDF & Sequence Padding** | Pembobotan TF-IDF (5.000 fitur, unigram-bigram) dan tokenisasi + _padding_ (panjang 100).                   | Mengubah teks tidak terstruktur menjadi representasi numerik bagi model ML klasik dan LSTM tanpa _data leakage_. | `TfidfVectorizer` dan Keras `Tokenizer` di-_fit_ hanya pada `train_df`, lalu di-_transform_ ke `val_df` dan `test_df`. |
 
 ---
 
@@ -376,17 +378,17 @@ Tidak dilakukan teknik *oversampling* sintetis (seperti SMOTE) maupun *undersamp
 #### 6.1.1 Deskripsi Model **[M]**
 
 **Nama Model:** Multinomial Naive Bayes  
-**Teori Singkat:**   
-Multinomial Naive Bayes adalah algoritma klasifikasi probabilistik berbasis Teorema Bayes yang menghitung probabilitas suatu dokumen termasuk ke dalam kelas tertentu berdasarkan kemunculan dan bobot kata di dalamnya.   
+**Teori Singkat:**  
+Multinomial Naive Bayes adalah algoritma klasifikasi probabilistik berbasis Teorema Bayes yang menghitung probabilitas suatu dokumen termasuk ke dalam kelas tertentu berdasarkan kemunculan dan bobot kata di dalamnya.  
 **Alasan Pemilihan:**  
-Multinomial Naive Bayes dipilih sebagai *baseline* karena sesuai dengan karakteristik dataset teks dalam proyek ini yang direpresentasikan ke dalam matriks TF-IDF berdimensi tinggi (5.000 fitur *sparse* unigram dan bigram) serta memiliki perbedaan kosakata yang kontras antar kelas (seperti *slot*, *gacor*, *pola*, dan *maxwin* pada kelas promosi vs kosakata percakapan umum pada kelas bukan promosi). Selain sederhana dan memiliki waktu pelatihan sangat cepat, model ini bisa berperan sebagai tolok ukur dasar untuk mengukur peningkatan performa dari model *advanced* (Random Forest) dan *deep learning* (LSTM).
+Multinomial Naive Bayes dipilih sebagai _baseline_ karena sesuai dengan karakteristik dataset teks dalam proyek ini yang direpresentasikan ke dalam matriks TF-IDF berdimensi tinggi (5.000 fitur _sparse_ unigram dan bigram) serta memiliki perbedaan kosakata yang kontras antar kelas (seperti _slot_, _gacor_, _pola_, dan _maxwin_ pada kelas promosi vs kosakata percakapan umum pada kelas bukan promosi). Selain sederhana dan memiliki waktu pelatihan sangat cepat, model ini bisa berperan sebagai tolok ukur dasar untuk mengukur peningkatan performa dari model _advanced_ (Random Forest) dan _deep learning_ (LSTM).
 
 #### 6.1.2 Hypothesis Space & Inductive Bias **[M]**
 
 - **Model family / arsitektur:** Probabilistic Generative Classifier
-- **Hypothesis space:** Himpunan fungsi klasifikasi linear pada ruang logaritma probabilitas fitur kata, di mana keputusan kelas ditentukan oleh penjumlahan skor *log-likelihood* setiap kata/frasa ditambah *log-prior* kelas.
-- **Inductive bias / asumsi:** Mengasumsikan *conditional independence* (setiap kata/frasa dianggap saling independen satu sama lain apabila kelasnya telah diketahui) serta menerapkan pendekatan *bag-of-words* yang mengabaikan urutan dan struktur tata bahasa dalam kalimat.
-- **Implikasi terhadap dataset Anda:** Asumsi ini cocok untuk mendeteksi teks promosi yang secara eksplisit memuat kata kunci perjudian, tetapi memiliki keterbatasan dalam memahami konteks kalimat yang mengandung negasi, edukasi, atau sindiran (misalnya *"stop judi online"* atau keluhan korban *"rungkad main slot"*), serta promosi terselubung dengan variasi penulisan yang jarang muncul pada data latih.
+- **Hypothesis space:** Himpunan fungsi klasifikasi linear pada ruang logaritma probabilitas fitur kata, di mana keputusan kelas ditentukan oleh penjumlahan skor _log-likelihood_ setiap kata/frasa ditambah _log-prior_ kelas.
+- **Inductive bias / asumsi:** Mengasumsikan _conditional independence_ (setiap kata/frasa dianggap saling independen satu sama lain apabila kelasnya telah diketahui) serta menerapkan pendekatan _bag-of-words_ yang mengabaikan urutan dan struktur tata bahasa dalam kalimat.
+- **Implikasi terhadap dataset Anda:** Asumsi ini cocok untuk mendeteksi teks promosi yang secara eksplisit memuat kata kunci perjudian, tetapi memiliki keterbatasan dalam memahami konteks kalimat yang mengandung negasi, edukasi, atau sindiran (misalnya _"stop judi online"_ atau keluhan korban _"rungkad main slot"_), serta promosi terselubung dengan variasi penulisan yang jarang muncul pada data latih.
 
 #### 6.1.3 Implementasi (Ringkas) **[M]**
 
@@ -410,19 +412,20 @@ y_val_pred = model_baseline.predict(X_val)
 
 #### 6.1.5 Hasil Awal **[O → P]**
 
-Evaluasi awal dilakukan pada **Validation Set (1.056 sampel)** menggunakan `tfidf_vectorizer.joblib` yang di-*fit* hanya pada data latih (*test set* tetap disimpan untuk evaluasi akhir pada Bab 7):
+Evaluasi awal dilakukan pada **Validation Set (1.056 sampel)** menggunakan `tfidf_vectorizer.joblib` yang di-_fit_ hanya pada data latih (_test set_ tetap disimpan untuk evaluasi akhir pada Bab 7):
 
-| Subset Data | Accuracy | Precision | Recall | F1-Score |
-| :--- | :---: | :---: | :---: | :---: |
-| **Training Set** (8.446 sampel) | 0,9092 | 0,9618 | 0,8175 | 0,8838 |
+| Subset Data                       |  Accuracy  | Precision  |   Recall   |  F1-Score  |
+| :-------------------------------- | :--------: | :--------: | :--------: | :--------: |
+| **Training Set** (8.446 sampel)   |   0,9092   |   0,9618   |   0,8175   |   0,8838   |
 | **Validation Set** (1.056 sampel) | **0,8693** | **0,9400** | **0,7377** | **0,8266** |
 
 **Detail Evaluasi per Kelas (Validation Set):**
 
-| Kelas | Precision | Recall | F1-Score | Support |
-| :--- | :---: | :---: | :---: | :---: |
-| **0 - Bukan Promosi** | 0,8343 | 0,9656 | 0,8951 | 610 |
-| **1 - Promosi Judi Online** | 0,9400 | 0,7377 | 0,8266 | 446 |
+| Kelas                       | Precision | Recall | F1-Score | Support |
+| :-------------------------- | :-------: | :----: | :------: | :-----: |
+| **0 - Bukan Promosi**       |  0,8343   | 0,9656 |  0,8951  |   610   |
+| **1 - Promosi Judi Online** |  0,9400   | 0,7377 |  0,8266  |   446   |
+
 ---
 
 ### 6.2 Model 2 — ML / Advanced Model
@@ -440,11 +443,7 @@ Evaluasi awal dilakukan pada **Validation Set (1.056 sampel)** menggunakan `tfid
 
 - Mampu mempelajari pola yang kompleks.
 
-
-
 - Menggabungkan banyak Decision Tree sehingga hasil prediksi lebih stabil.
-
-
 
 - Dapat digunakan untuk klasifikasi data teks yang sudah diubah menjadi fitur numerik.
 
@@ -452,11 +451,7 @@ Evaluasi awal dilakukan pada **Validation Set (1.056 sampel)** menggunakan `tfid
 
 - Membutuhkan sumber daya komputasi lebih besar dibandingkan Naive Bayes.
 
-
-
 - Proses pelatihan dapat lebih lama ketika jumlah pohon meningkat.
-
-
 
 - Hasilnya dapat sulit diinterpretasikan karena terdiri dari banyak pohon keputusan.
 
@@ -486,46 +481,68 @@ model_advanced.fit(X_train, y_train)
 
 #### Tabel Perbandingan Validation Set
 
-| Model | Accuracy | Precision | Recall | F1-Score |
-| :--- | :---: | :---: | :---: | :---: |
-| **Multinomial NB (Baseline)** | 0,8693 | **0,9400** | 0,7377 | 0,8266 |
-| **Random Forest (Awal)** | **0,9233** | 0,9234 | **0,8924** | **0,9076** |
+| Model                         |  Accuracy  | Precision  |   Recall   |  F1-Score  |
+| :---------------------------- | :--------: | :--------: | :--------: | :--------: |
+| **Multinomial NB (Baseline)** |   0,8693   | **0,9400** |   0,7377   |   0,8266   |
+| **Random Forest (Awal)**      | **0,9233** |   0,9234   | **0,8924** | **0,9076** |
 
 #### Ringkasan Perbandingan
 
-* **Performa Keseluruhan:** Random Forest awal unggul pada **F1-Score** (`0,9076` vs `0,8266`, selisih **+0,0810**), **Accuracy** (`0,9233` vs `0,8693`, selisih **+0,0540**), dan **Recall** (`0,8924` vs `0,7377`, selisih **+0,1547**) pada *validation set*.
-* **Precision vs Recall:** Multinomial Naive Bayes memiliki **Precision** sedikit lebih tinggi (`0,9400` vs `0,9234`, selisih `-0,0166`), menandakan prediksinya untuk kelas promosi sangat konservatif, tetapi *Recall*-nya lebih rendah sehingga lebih banyak teks promosi yang terlewat.
-* **Alasan Perbedaan:** Kombinasi *threshold* non-linear antarfitur TF-IDF pada Random Forest membantu menangkap variasi pola promosi judi online yang lebih luas dibandingkan asumsi independensi bersyarat pada Multinomial Naive Bayes.
+- **Performa Keseluruhan:** Random Forest awal unggul pada **F1-Score** (`0,9076` vs `0,8266`, selisih **+0,0810**), **Accuracy** (`0,9233` vs `0,8693`, selisih **+0,0540**), dan **Recall** (`0,8924` vs `0,7377`, selisih **+0,1547**) pada _validation set_.
+- **Precision vs Recall:** Multinomial Naive Bayes memiliki **Precision** sedikit lebih tinggi (`0,9400` vs `0,9234`, selisih `-0,0166`), menandakan prediksinya untuk kelas promosi sangat konservatif, tetapi _Recall_-nya lebih rendah sehingga lebih banyak teks promosi yang terlewat.
+- **Alasan Perbedaan:** Kombinasi _threshold_ non-linear antarfitur TF-IDF pada Random Forest membantu menangkap variasi pola promosi judi online yang lebih luas dibandingkan asumsi independensi bersyarat pada Multinomial Naive Bayes.
 
 #### 6.2.4 Optimization: Hyperparameter Tuning **[O]**
 
-**Parameter yang digunakan:**
+**Parameter terbaik yang digunakan:**
 
 ```
 [Tuliskan parameter penting, contoh:]
 - n_estimators: 100
-- max_depth: 10
-- learning_rate: 0.1
-- min_samples_split: 2
+- max_depth: 5
+- min_samples_split: 1
+- min_samples_leaf: None
+- class_weight: 'balanced'
 ```
 
-**Hyperparameter Tuning (WAJIB minimal 1 metode sederhana):**
+**Hyperparameter Tuning:**
 
-- Metode: [Grid Search / Random Search / Bayesian Optimization]
-- Search space: [rentang parameter yang dicoba]
-- Skema validasi: [k-fold CV / validation set]
-- Best parameters: [...]
-- Skor validasi sebelum vs sesudah tuning: [...]
+- **Metode:** Randomized Search
+- **Search space:**
+  - `n_estimators`: `[100, 200, 300]`
+  - `max_depth`: `[None, 60, 100]`
+  - `min_samples_split`: `[2, 5, 10]`
+  - `min_samples_leaf`: `[1, 2, 4]`
+  - `class_weight`: `[None, 'balanced']`
+- **Skema validasi:** 3-Fold _Stratified Cross-Validation_ hanya pada _training set_, kemudian dievaluasi pada _validation set_.`
+- **Best CV F1-Score:** `0.9220`
+- **Skor validasi sebelum vs sesudah tuning:** Val F1-Score meningkat sebesar **+0,0040** (dari `0,9076` menjadi `0,9116`), Val Accuracy meningkat **+0,0028** (`0,9233` menjadi `0,9261`), dan Val Recall meningkat **+0,0089** (`0,8924` menjadi `0,9013`).
+
 
 #### 6.2.5 Kontrol Overfitting **[O]**
 
-[Jelaskan regularisasi/pembatasan kompleksitas yang dipakai, misal: max_depth, min_samples_leaf, early stopping pada boosting]
+Pada parameter awal (`max_depth=None`, `min_samples_split=2`, `min_samples_leaf=1`), setiap pohon keputusan dalam Random Forest tumbuh bebas sehingga skor *Training F1* mencapai `0,9963` dengan *generalization gap* sebesar `0,0887`. Untuk menekan risiko *overfitting* pada matriks TF-IDF, diterapkan mekanisme regulasi selama proses *tuning*:
+- **Pembatasan pemecahan node (`min_samples_split` & `min_samples_leaf`):** Menaikkan syarat jumlah sampel minimum agar pohon tidak membentuk cabang khusus hanya untuk menghafal satu-dua komentar *noise*.
+- **Pengujian kedalaman pohon (`max_depth`):** Membandingkan pohon tak terbatas dengan kedalaman terbatas (`60` dan `100`) untuk mencari titik keseimbangan terbaik antara *bias* dan *variance* pada fitur teks *sparse*.
+- **Penyeimbangan bobot kelas (`class_weight='balanced'`):** Memberikan bobot penalti kesalahan yang lebih seimbang bagi kelas promosi (`42,24%`) sehingga model lebih peka menangkap konten promosi (*Recall* naik) sekaligus menurunkan *Train–Val F1 gap* dari `0,0887` menjadi `0,0808`.
 
 #### 6.2.6 Hasil Model **[O → P]**
 
-**[Tuliskan hasil pada validation set; evaluasi akhir dijelaskan di Bab 7]**
+Perbandingan performa Random Forest sebelum dan sesudah *hyperparameter tuning* pada **Validation Set**:
 
----
+| Model | Train F1 | Val Accuracy | Val Precision | Val Recall | Val F1-Score | Gap (Train–Val F1) |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: |
+| **Random Forest (Awal)** | 0,9963 | 0,9233 | **0,9234** | 0,8924 | 0,9076 | 0,0887 |
+| **Random Forest (Tuned)** | 0,9924 | **0,9261** | 0,9220 | **0,9013** | **0,9116** | **0,0808** |
+
+**Detail Evaluasi per Kelas dari Random Forest Tuned:**
+
+| Kelas | Precision | Recall | F1-Score | Support |
+| :--- | :---: | :---: | :---: | :---: |
+| **0 - Bukan Promosi** | 0,9290 | 0,9443 | 0,9366 | 610 |
+| **1 - Promosi Judi Online** | 0,9220 | 0,9013 | 0,9116 | 446 |
+
+Hasil *tuning* berhasil meningkatkan performa generalisasi model pada *validation set* sekaligus memperkecil *generalization gap* sebesar `0,0079` dibanding konfigurasi awal. Peningkatan terutama terlihat pada *Recall* kelas promosi (`0,8924` $\rightarrow$ `0,9013`) dengan penurunan *Precision* yang sangat kecil (`-0,0014`), sehingga lebih sedikit konten promosi judi online yang lolos dari deteksi.
 
 ### 6.3 Model 3 — Deep Learning Model (WAJIB)
 
@@ -680,6 +697,7 @@ history = model_dl.fit(
 - **F1-Score**: Menggabungkan precision dan recall
 - **ROC-AUC**: Area under ROC curve
 - **Confusion Matrix**: Menampilkan jumlah prediksi benar dan salah pada setiap kelas
+
 #### **Untuk Regresi:**
 
 - **MSE (Mean Squared Error)**: Rata-rata kuadrat error
