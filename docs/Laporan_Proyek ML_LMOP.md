@@ -600,41 +600,49 @@ model_advanced.fit(X_train, y_train)
 
 | Eksperimen | Learning Rate | Batch Size | Regularisasi | Val Loss | Val Metric |
 | ---------- | ------------- | ---------- | ------------ | -------- | ---------- |
-| Exp-1      | [ ]           | [ ]        | [ ]          | [ ]      | [ ]        |
-| Exp-2      | [ ]           | [ ]        | [ ]          | [ ]      | [ ]        |
+| Exp-1 | `1e-3` | `64` | `Dropout(0.4, 0.3)`, `BatchNorm`, `EarlyStopping` | `0.3428` | Acc: `0.9100`, AUC: `0.9591` |
+| Exp-2 | `5e-4` | `32` | `Dropout(0.5, 0.4)`, `L2(1e-4)`, `BatchNorm`, `EarlyStopping` | `0.2501` | Acc: `0.9157`, AUC: `0.9702` |
 
 #### 6.3.5 Implementasi (Ringkas) **[M + O]**
 
 **Framework:** TensorFlow/Keras / PyTorch
 
 ```python
-# Contoh kode TensorFlow/Keras
 import tensorflow as tf
 from tensorflow import keras
+from tensorflow.keras import layers, callbacks
 
 model_dl = keras.Sequential([
-    keras.layers.Dense(128, activation='relu', input_shape=(input_dim,)),
-    keras.layers.Dropout(0.3),
-    keras.layers.Dense(64, activation='relu'),
-    keras.layers.Dropout(0.3),
-    keras.layers.Dense(num_classes, activation='softmax')
-])
+    keras.Input(shape=(input_dim,)),
+    layers.Dense(128, activation="relu"),
+    layers.BatchNormalization(),
+    layers.Dropout(0.4),
+    layers.Dense(64, activation="relu"),
+    layers.BatchNormalization(),
+    layers.Dropout(0.3),
+    layers.Dense(1, activation="sigmoid")
+], name="mlp_tfidf_classifier")
 
 model_dl.compile(
-    optimizer='adam',
-    loss='categorical_crossentropy',
-    metrics=['accuracy']
+    optimizer=keras.optimizers.Adam(learning_rate=1e-3),
+    loss="binary_crossentropy",
+    metrics=["accuracy", keras.metrics.AUC(name="auc")]
+)
+
+early_stopping = callbacks.EarlyStopping(
+    monitor="val_loss",
+    patience=3,
+    restore_best_weights=True
 )
 
 history = model_dl.fit(
-    X_train, y_train,
-    validation_split=0.2,
-    epochs=50,
-    batch_size=32,
+    X_train_dl, y_train,
+    validation_data=(X_val_dl, y_val),
+    epochs=15,
+    batch_size=64,
     callbacks=[early_stopping]
 )
 ```
-
 #### 6.3.6 Training Process & Diagnosis Optimasi **[O]**
 
 **Training Time:**  
