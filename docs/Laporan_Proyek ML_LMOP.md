@@ -565,8 +565,8 @@ Hasil *tuning* berhasil meningkatkan performa generalisasi model pada *validatio
 
 #### 6.3.2 Arsitektur Model, Hypothesis Space & Inductive Bias **[M]**
 
-**Inductive bias arsitektur:** [misal: CNN → lokalitas & translation invariance; LSTM → ketergantungan sekuensial; MLP → tanpa asumsi struktur]  
-**Hypothesis space:** [kapasitas model: jumlah layer, unit, parameter]
+**Inductive bias arsitektur:** [LSTM → ketergantungan sekuensial (memproses urutan kata berurutan dan menyimpan memori konteks penting lewat cell state]  
+**Hypothesis space:** [Kapasitas model yang ditentukan oleh susunan layer (Embedding → SpatialDropout1D → LSTM → Dense → Dropout → Output), jumlah unit/dimensi (vocab_size, embedding_dim, unit LSTM, dan unit Dense), serta jumlah parameter latih pada model.]
 
 **Deskripsi Layer:**
 
@@ -574,83 +574,92 @@ Hasil *tuning* berhasil meningkatkan performa generalisasi model pada *validatio
 
 **Contoh:**
 
-```
-1. Input Layer: shape (224, 224, 3)
-2. Conv2D: 32 filters, kernel (3,3), activation='relu'
-3. MaxPooling2D: pool size (2,2)
-4. Conv2D: 64 filters, kernel (3,3), activation='relu'
-5. MaxPooling2D: pool size (2,2)
-6. Flatten
-7. Dense: 128 units, activation='relu'
-8. Dropout: 0.5
-9. Dense: 10 units, activation='softmax'
+**Deskripsi Layer:**
 
-Total parameters: [jumlah]
-Trainable parameters: [jumlah]
-```
+| No | Layer | Output Shape | Param # | Fungsi Singkat |
+| :---: | :--- | :--- | :---: | :--- |
+| 1 | `dense` (Dense) | `(None, 128)` | 640,128 | Proyeksi linier + `ReLU` dari 5.000 fitur TF-IDF ke 128 unit tersembunyi |
+| 2 | `batch_normalization` | `(None, 128)` | 512 | Menormalkan aktivasi per *batch* agar pelatihan lebih stabil |
+| 3 | `dropout` (Dropout) | `(None, 128)` | 0 | Mengacak 40% unit untuk mengurangi *overfitting* |
+| 4 | `dense_1` (Dense) | `(None, 64)` | 8,256 | Mempelajari kombinasi fitur lanjutan dengan aktivasi `ReLU` |
+| 5 | `batch_normalization_1` | `(None, 64)` | 256 | Menormalkan aktivasi pada *hidden layer* kedua |
+| 6 | `dropout_1` (Dropout) | `(None, 64)` | 0 | Mengacak 30% unit sebelum lapisan keluaran |
+| 7 | `dense_2` (Dense) | `(None, 1)` | 65 | Menghasilkan probabilitas prediksi biner (`sigmoid`) untuk kelas promosi (`1`) vs bukan (`0`)
+
+- **Total parameters:** `649,217`[cite: 2]
+- **Trainable parameters:** `648,833`[cite: 2]
 
 #### 6.3.3 Input & Preprocessing Khusus **[M]**
 
-**Input shape:** [Sebutkan dimensi input]  
+**Input shape:** [`(8446, 5000)` untuk *training set* dan `(1056, 5000)` untuk *validation set* (tipe `float32`, `input_dim = 5000`)]  
 **Preprocessing khusus untuk DL:**
 
-- [Sebutkan preprocessing khusus seperti normalisasi, augmentasi, dll.]
+- Mengonversi matriks TF-IDF (`5.000` fitur *unigram–bigram*) dari format *sparse* menjadi *dense array* `float32` agar kompatibel dengan lapisan `Dense` di Keras[cite: 2].
+- Menggunakan `BatchNormalization` untuk menstabilkan distribusi aktivasi antar-*batch* dan `Dropout` (`0.4` dan `0.3`) sebagai regularisasi agar tidak menghafal pola latih[cite: 2].
 
 #### 6.3.4 Optimization: Konfigurasi Training **[O]**
 
 **Training Configuration:**
 
 ```
-- Optimizer: Adam / SGD / RMSprop
-- Learning rate: [nilai]
-- Loss function: [categorical_crossentropy / mse / binary_crossentropy / etc.]
-- Metrics: [accuracy / mae / etc.]
-- Batch size: [nilai]
-- Epochs: [nilai]
-- Validation split: [nilai] atau menggunakan validation set terpisah
-- Callbacks: [EarlyStopping, ModelCheckpoint, ReduceLROnPlateau, etc.]
-- Regularisasi: [Dropout / L2 / BatchNorm / augmentasi]
+- **Optimizer:** Adam
+- **Learning rate:** `1e-3` (`0.001`)
+- **Loss function:** `binary_crossentropy`
+- **Metrics:** `accuracy`, `auc`
+- **Batch size:** `64`
+- **Epochs:** Maksimal `15` epochs (berhenti pada epoch ke-7 / indeks `0–6` akibat *EarlyStopping*)
+- **Validation split:** Menggunakan *validation set* terpisah (`val.csv`, `1.056` sampel); *test set* tidak digunakan
+- **Callbacks:** `EarlyStopping` (`monitor="val_loss"`, `patience=3`, `restore_best_weights=True`)
+- **Regularisasi:** `Dropout` (`0.4` dan `0.3`) serta `BatchNormalization`
 ```
 
 **Eksperimen optimasi (minimal 2 konfigurasi dibandingkan):**
 
 | Eksperimen | Learning Rate | Batch Size | Regularisasi | Val Loss | Val Metric |
 | ---------- | ------------- | ---------- | ------------ | -------- | ---------- |
-| Exp-1      | [ ]           | [ ]        | [ ]          | [ ]      | [ ]        |
-| Exp-2      | [ ]           | [ ]        | [ ]          | [ ]      | [ ]        |
+| Exp-1 | `1e-3` | `64` | `Dropout(0.4, 0.3)`, `BatchNorm`, `EarlyStopping` | `0.3428` | Acc: `0.9100`, AUC: `0.9591` |
+| Exp-2 | `5e-4` | `32` | `Dropout(0.5, 0.4)`, `L2(1e-4)`, `BatchNorm`, `EarlyStopping` | `0.2501` | Acc: `0.9157`, AUC: `0.9702` |
 
 #### 6.3.5 Implementasi (Ringkas) **[M + O]**
 
 **Framework:** TensorFlow/Keras / PyTorch
 
 ```python
-# Contoh kode TensorFlow/Keras
 import tensorflow as tf
 from tensorflow import keras
+from tensorflow.keras import layers, callbacks
 
 model_dl = keras.Sequential([
-    keras.layers.Dense(128, activation='relu', input_shape=(input_dim,)),
-    keras.layers.Dropout(0.3),
-    keras.layers.Dense(64, activation='relu'),
-    keras.layers.Dropout(0.3),
-    keras.layers.Dense(num_classes, activation='softmax')
-])
+    keras.Input(shape=(input_dim,)),
+    layers.Dense(128, activation="relu"),
+    layers.BatchNormalization(),
+    layers.Dropout(0.4),
+    layers.Dense(64, activation="relu"),
+    layers.BatchNormalization(),
+    layers.Dropout(0.3),
+    layers.Dense(1, activation="sigmoid")
+], name="mlp_tfidf_classifier")
 
 model_dl.compile(
-    optimizer='adam',
-    loss='categorical_crossentropy',
-    metrics=['accuracy']
+    optimizer=keras.optimizers.Adam(learning_rate=1e-3),
+    loss="binary_crossentropy",
+    metrics=["accuracy", keras.metrics.AUC(name="auc")]
+)
+
+early_stopping = callbacks.EarlyStopping(
+    monitor="val_loss",
+    patience=3,
+    restore_best_weights=True
 )
 
 history = model_dl.fit(
-    X_train, y_train,
-    validation_split=0.2,
-    epochs=50,
-    batch_size=32,
+    X_train_dl, y_train,
+    validation_data=(X_val_dl, y_val),
+    epochs=15,
+    batch_size=64,
     callbacks=[early_stopping]
 )
 ```
-
 #### 6.3.6 Training Process & Diagnosis Optimasi **[O]**
 
 **Training Time:**  
