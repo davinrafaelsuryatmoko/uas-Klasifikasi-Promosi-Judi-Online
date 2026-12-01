@@ -559,40 +559,41 @@ model_advanced.fit(X_train, y_train)
 
 **Deskripsi Layer:**
 
-| No | Layer | Konfigurasi Utama | Fungsi Singkat |
-| :---: | :--- | :--- | :--- |
-| 1 | **Input Layer** | `shape=(maxlen,)` (misal `maxlen=100`, `int32`) | Menerima urutan indeks kata dari setiap teks komentar/unggahan. |
-| 2 | **Embedding** | `vocab_size=10.000`, `output_dim=128`, `mask_zero=True` | Mengubah indeks kata menjadi vektor makna berdimensi 128 dan mengabaikan *padding* `0`. |
-| 3 | **SpatialDropout1D** | `rate=0.2` | Mengacak penghapusan fitur embedding agar model tidak bergantung pada kata tertentu (*overfitting*). |
-| 4 | **LSTM** | `units=64`, `dropout=0.2`, `recurrent_dropout=0.2` | Membaca urutan kata secara berurutan dan menyimpan konteks frasa promosi judi online. |
-| 5 | **Dense** | `units=32`, `activation="relu"` | Mengolah pola konteks hasil LSTM secara non-linear sebelum keputusan akhir. |
-| 6 | **Dropout** | `rate=0.3` | Regularisasi tambahan untuk mencegah *overfitting* pada lapisan *dense*. |
-| 7 | **Output Layer** | `units=1`, `activation="sigmoid"` | Menghasilkan probabilitas prediksi biner (`0` = bukan promosi, `1` = promosi). |
+| No | Layer | Output Shape | Param # | Fungsi Singkat |
+| :---: | :--- | :--- | :---: | :--- |
+| 1 | `dense` (Dense) | `(None, 128)` | 640,128 | Proyeksi linier + `ReLU` dari 5.000 fitur TF-IDF ke 128 unit tersembunyi |
+| 2 | `batch_normalization` | `(None, 128)` | 512 | Menormalkan aktivasi per *batch* agar pelatihan lebih stabil |
+| 3 | `dropout` (Dropout) | `(None, 128)` | 0 | Mengacak 40% unit untuk mengurangi *overfitting* |
+| 4 | `dense_1` (Dense) | `(None, 64)` | 8,256 | Mempelajari kombinasi fitur lanjutan dengan aktivasi `ReLU` |
+| 5 | `batch_normalization_1` | `(None, 64)` | 256 | Menormalkan aktivasi pada *hidden layer* kedua |
+| 6 | `dropout_1` (Dropout) | `(None, 64)` | 0 | Mengacak 30% unit sebelum lapisan keluaran |
+| 7 | `dense_2` (Dense) | `(None, 1)` | 65 | Menghasilkan probabilitas prediksi biner (`sigmoid`) untuk kelas promosi (`1`) vs bukan (`0`)
 
-- **Total parameters:** `[Salin angka exact dari output model.summary()]`
-- **Trainable parameters:** `[Salin angka exact dari output model.summary()]`
+- **Total parameters:** `649,217`[cite: 2]
+- **Trainable parameters:** `648,833`[cite: 2]
 
 #### 6.3.3 Input & Preprocessing Khusus **[M]**
 
-**Input shape:** [Sebutkan dimensi input]  
+**Input shape:** [`(8446, 5000)` untuk *training set* dan `(1056, 5000)` untuk *validation set* (tipe `float32`, `input_dim = 5000`)]  
 **Preprocessing khusus untuk DL:**
 
-- [Sebutkan preprocessing khusus seperti normalisasi, augmentasi, dll.]
+- Mengonversi matriks TF-IDF (`5.000` fitur *unigram–bigram*) dari format *sparse* menjadi *dense array* `float32` agar kompatibel dengan lapisan `Dense` di Keras[cite: 2].
+- Menggunakan `BatchNormalization` untuk menstabilkan distribusi aktivasi antar-*batch* dan `Dropout` (`0.4` dan `0.3`) sebagai regularisasi agar tidak menghafal pola latih[cite: 2].
 
 #### 6.3.4 Optimization: Konfigurasi Training **[O]**
 
 **Training Configuration:**
 
 ```
-- Optimizer: Adam / SGD / RMSprop
-- Learning rate: [nilai]
-- Loss function: [categorical_crossentropy / mse / binary_crossentropy / etc.]
-- Metrics: [accuracy / mae / etc.]
-- Batch size: [nilai]
-- Epochs: [nilai]
-- Validation split: [nilai] atau menggunakan validation set terpisah
-- Callbacks: [EarlyStopping, ModelCheckpoint, ReduceLROnPlateau, etc.]
-- Regularisasi: [Dropout / L2 / BatchNorm / augmentasi]
+- **Optimizer:** Adam
+- **Learning rate:** `1e-3` (`0.001`)
+- **Loss function:** `binary_crossentropy`
+- **Metrics:** `accuracy`, `auc`
+- **Batch size:** `64`
+- **Epochs:** Maksimal `15` epochs (berhenti pada epoch ke-7 / indeks `0–6` akibat *EarlyStopping*)
+- **Validation split:** Menggunakan *validation set* terpisah (`val.csv`, `1.056` sampel); *test set* tidak digunakan
+- **Callbacks:** `EarlyStopping` (`monitor="val_loss"`, `patience=3`, `restore_best_weights=True`)
+- **Regularisasi:** `Dropout` (`0.4` dan `0.3`) serta `BatchNormalization`
 ```
 
 **Eksperimen optimasi (minimal 2 konfigurasi dibandingkan):**
