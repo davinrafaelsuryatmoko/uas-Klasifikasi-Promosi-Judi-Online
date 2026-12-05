@@ -121,7 +121,7 @@ Rumuskan masalah dalam kerangka _Learning Problem_:
 | ------------- | ----------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | **Target**    | Apa yang diprediksi? Jenis tugas (klasifikasi biner/multikelas, regresi, forecasting, clustering, dll.)?    | [ Mengklasifikasikan teks menjadi dua kelas: promosi judi online (1) dan bukan promosi judi online (0). Jenis tugas: Binary Classification. ]                                                                                                                            |
 | **Objective** | Apa yang dioptimalkan/diminimalkan secara matematis (misal: cross-entropy, MSE)? Metrik keberhasilan utama? | [ Meminimalkan kesalahan prediksi menggunakan fungsi loss Cross-Entropy dan memperoleh nilai F1-Score yang baik. ]                                                                                                                                                       |
-| **Data**      | Sumber, ukuran, jenis, dan asumsi tentang data (i.i.d.? distribusi train vs test?)                          | [ Gabungan dataset teks berbahasa Indonesia dari Indonesian Online Gambling Promotion Multimodal Dataset (0xRafie, 5.028 data) dan dataset hasil crawling mandiri komentar YouTube berbahasa Indonesia (6.219 data), dengan total 11.247 data berlabel biner (0 dan 1) ] |
+| **Data**      | Sumber, ukuran, jenis, dan asumsi tentang data (i.i.d.? distribusi train vs test?)                          | [ Gabungan dataset teks berbahasa Indonesia dari Indonesian Online Gambling Promotion Multimodal Dataset (0xRafie, 5.028 data) dan dataset hasil crawling mandiri komentar YouTube berbahasa Indonesia (1.000 data), dengan total 6.028 data berlabel biner (0 dan 1) ] |
 
 ### 3.3 Goals
 
@@ -239,16 +239,16 @@ Model akan dilatih minimal 10 epoch, kemudian dievaluasi menggunakan data testin
 
 **Sumber Dataset:**
 
-1. **Indonesian Online Gambling Promotion Multimodal Dataset** (Hugging Face – `0xRafie`): https://huggingface.co/datasets/0xRafie/indonesian-gambling-multimodal-dataset (5.028 data dari platform Facebook, TikTok, dan X).
-2. **YouTube Comments Gambling Dataset** (hasil _crawling_ mandiri dari kolom komentar YouTube berbahasa Indonesia sebanyak 6.219 data).
+1. **Indonesian Online Gambling Promotion Multimodal Dataset** (`hf_dataset.csv`, Hugging Face – `0xRafie`): https://huggingface.co/datasets/0xRafie/indonesian-gambling-multimodal-dataset (5.028 data dari platform X, TikTok, dan Facebook).
+2. **YouTube Comments Gambling Dataset** (`youtube_comments.csv`, hasil *crawling* mandiri dari kolom komentar YouTube berbahasa Indonesia sebanyak 1.000 data).
 
 **Deskripsi Dataset (Gabungan):**
 
-- **Jumlah baris (rows):** 11.247 data (5.028 data dari `0xRafie` + 6.219 data dari komentar YouTube)
+- **Jumlah baris (rows):** 6.028 data (5.028 data dari `hf_dataset.csv` + 1.000 data dari `youtube_comments.csv`)
 - **Jumlah kolom (columns/features):** 5 kolom (`id`, `text_caption`, `image_path`, `platform`, `label`)
-- **Tipe data:** Teks dan Gambar (_Multimodal_ pada dataset `0xRafie`, sedangkan dataset YouTube murni teks; penelitian ini hanya memakai fitur teks)
-- **Ukuran dataset:** Sekitar 938,7 MB secara keseluruhan (938 MB dari dataset `0xRafie` termasuk file gambar, dan 683 KB atau 0,67 MB dari file CSV komentar YouTube)
-- **Format file:** CSV dan JPG (untuk file gambar pada dataset `0xRafie`)
+- **Tipe data:** Teks dan Gambar (*Multimodal* pada dataset `0xRafie`, sedangkan dataset YouTube murni teks; penelitian ini berfokus pada fitur teks `text_caption`)
+- **Ukuran dataset:** Sekitar 938 MB dari dataset `0xRafie` (termasuk file gambar) ditambah file `youtube_comments.csv`
+- **Format file:** CSV (`hf_dataset.csv` dan `youtube_comments.csv`) serta JPG (untuk file gambar pada dataset `0xRafie`)
 
 ### 4.2 Deskripsi Fitur
 
@@ -270,13 +270,13 @@ Fokus utama pemodelan adalah kolom `text_caption` sebagai fitur input dan `label
 
 Jelaskan kondisi dan permasalahan data:
 
-- **Missing Values:** [Tidak ditemukan *missing values* (0% pada seluruh 11.247 baris dan 5 kolom).]
-- **Duplicate Data:** [Ada ditemukan **210 duplikat** pada kolom `text_caption` sebelum pembersihan (dan bertambah menjadi 575 duplikat setelah penyeragaman huruf serta penghapusan simbol pada tahap *Data Preparation*).]
-- **Outliers:** [Ada, panjang teks memiliki rata-rata **27,45 kata** (standar deviasi 56,27) dan median **11 kata**, namun terdapat *outlier* teks sangat panjang hingga **1.371 kata**. Untuk menjaga efisiensi pelatihan model LSTM, panjang urutan input dibatasi pada **100 kata**.]
-- **Imbalanced Data:** [Ya dataset gabungan memiliki distribusi kelas yang relatif berimbang, yaitu **56,74% bukan promosi (6.381 data)** dan **43,26% promosi judi online (4.866 data)**]
-- **Noise:** [Ada ditemukan berbagai variasi teks tidak baku khas media sosial dan komentar YouTube, meliputi **2.450 teks (21,78%)** yang mengandung tautan (`http`), **742 teks (6,60%)** yang mengandung `@mention`, serta penggunaan emoji, simbol/font khusus Unicode (seperti `𝐁𝐀𝐑𝐃𝐈𝟒𝐃`), dan kombinasi huruf-angka (seperti `g4cor` atau `slot88`).]
-- **Data Quality Issues:** [Proporsi label berbeda mencolok antar platform (Facebook didominasi konten promosi, sedangkan TikTok didominasi non-promosi). Selain itu, pada komentar YouTube berlabel `1.0` terdapat sebagian kecil komentar curhat atau sindiran terhadap judi online yang ikut terlabel positif karena mengandung kata kunci seperti *"slot"* atau *"rungkad"*.]
-- **Asumsi Data (i.i.d., distribusi train-test, potensi data leakage):** [Data diasumsikan mewakili pola konten yang akan diklasifikasikan. Data training dan testing harus dipisahkan agar tidak terjadi data leakage.]
+- **Missing Values:** Tidak ditemukan *missing values* (0% pada seluruh 6.028 baris dan 5 kolom).
+- **Duplicate Data:** Ditemukan **210 duplikat teks** pada data mentah sebelum pembersihan. Setelah dilakukan normalisasi teks serta penghapusan baris kosong dan duplikat pada tahap *Data Preparation*, jumlah data berkurang **491 baris (8,15%)** menjadi **5.537 sampel bersih**.
+- **Outliers:** Panjang teks memiliki rata-rata **38,74 kata**, median **17 kata**, dan persentil ke-75 sebesar **35 kata**, namun terdapat *outlier* teks sangat panjang hingga **1.359 kata**. Untuk menjaga efisiensi pelatihan model sekuensial (LSTM), panjang urutan input dibatasi pada **100 kata**.
+- **Imbalanced Data:** Dataset gabungan awal memiliki distribusi kelas yang relatif berimbang, yaitu **55,29% bukan promosi / kelas `0` (3.333 data)** dan **44,71% promosi judi online / kelas `1` (2.695 data)**. Setelah pembersihan dan deduplikasi (5.537 data), proporsinya menjadi **58,21% kelas `0` (3.223 data)** dan **41,79% kelas `1` (2.314 data)**.
+- **Noise:** Ditemukan berbagai variasi teks tidak baku khas media sosial dan komentar YouTube, meliputi **2.423 tautan (`http`)** dan **526 *mention* (`@`)**, serta penggunaan karakter *stylized Unicode*, tanda baca/simbol, dan kombinasi huruf-angka (*leetspeak* seperti `4`, `3`, `1`, `0`, `5`, `7`).
+- **Data Quality Issues:** Proporsi label `0` dan `1` bervariasi di setiap platform sehingga pembagian data perlu mempertimbangkan asal platform. Selain itu, pada sebagian teks promosi terdapat penyamaran berbasis tanda baca pemisah (seperti `g.a.c.o.r`) atau karakter simbol di luar normalisasi `NFKC` yang perlu diperhatikan pada tahap pembersihan teks.
+- **Asumsi Data (i.i.d., distribusi train-test, potensi data leakage):** Data diasumsikan mewakili pola konten promosi dan non-promosi pada media sosial serta komentar YouTube. Data *training*, *validation*, dan *testing* harus dipisahkan dengan *stratified split* sebelum tahap *fitting* TF-IDF maupun *tokenizer* agar tidak terjadi *data leakage*.
 
 ### 4.4 Exploratory Data Analysis (EDA) - (**OPSIONAL**)
 
@@ -299,21 +299,21 @@ Jelaskan kondisi dan permasalahan data:
 ![Distribusi Kelas Target per Platform](../reports/figures/01_class_distribution_platform.png)
 
 **Insight:**  
-Platform YouTube menyumbang jumlah data terbanyak (6.219 data), diikuti X (2.167 data), TikTok (1.442 data), dan Facebook (1.419 data). Karena rasio label `0` dan `1` berbeda di tiap platform, pembagian data perlu menggunakan _stratified split_ berbasis gabungan `platform` dan `label` agar setiap subset mewakili seluruh platform secara proporsional.
+Platform **X** menyumbang jumlah data terbanyak (**2.167 data** / 35,95%), diikuti **TikTok** (**1.442 data** / 23,92%), **Facebook** (**1.419 data** / 23,54%), dan **YouTube** (**1.000 data** / 16,59%). Karena proporsi label `0` (55,29%) dan `1` (44,71%) tersebar berbeda di tiap platform, pembagian data dirancang menggunakan *stratified split* berbasis kombinasi `platform_label` agar setiap subset (`train`, `val`, dan `test`) mewakili seluruh platform secara proporsional.
 
 #### Visualisasi 2: Distribusi Panjang Kata per Kelas
 
 ![Distribusi Panjang Kata per Kelas](../reports/figures/02_word_length_distribution.png)
 
 **Insight:**  
-Sebaran jumlah kata berbentuk menceng ke kanan dengan nilai median 11 kata, di mana mayoritas komentar maupun caption memiliki panjang di bawah 50 kata. Penetapan batas _padding_ sebesar **100 kata** pada model LSTM sudah mencakup hampir seluruh distribusi utama dokumen tanpa terbebani _outlier_ hingga 1.371 kata.
+Sebaran jumlah kata berbentuk menceng ke kanan (*right-skewed*) dengan rata-rata **38,74 kata**, median **17 kata**, dan persentil ke-75 berada pada **35 kata**, sementara panjang maksimum mencapai **1.359 kata**. Penetapan batas *padding* sebesar **100 kata** pada model LSTM sudah mencakup mayoritas distribusi dokumen tanpa terbebani *outlier* teks yang terlalu panjang.
 
 #### Visualisasi 3: Top 15 Kata Paling Sering Muncul per Kelas
 
 ![Top 15 Kata Paling Sering Muncul per Kelas](../reports/figures/03_top_ngrams_comparison.png)
 
 **Insight:**  
-Pada kelas **Promosi Judi Online**, kata yang paling mendominasi adalah istilah teknis dan ajakan permainan seperti _slot_ (6.954 kali), _gacor_ (5.374 kali), _pola_ (3.133 kali), _maxwin_ (2.530 kali), dan _olympus_ (1.700 kali). Sebaliknya, kata umum seperti _judi_ (531 kali), _judol_ (431 kali), dan _online_ (398 kali) justru banyak muncul pada kelas **Bukan Promosi (0)** dalam konteks diskusi umum atau berita. Perbedaan kosakata yang kontras ini menunjukkan bahwa fitur berbasis pembobotan kata (TF-IDF) maupun urutan kata (LSTM) sangat sesuai untuk membedakan kedua kelas.
+Grafik membandingkan 15 kata tunggal (*unigram*) dengan frekuensi kemunculan tertinggi pada masing-masing kelas. Perbedaan kosakata yang kontras antar kelas menunjukkan bahwa representasi berbasis pembobotan kata (TF-IDF) maupun urutan kata (LSTM) sesuai untuk membedakan kedua kelas.
 
 ---
 
@@ -325,50 +325,49 @@ Bagian ini menjelaskan **semua** proses transformasi dan preprocessing data yang
 
 **Aktivitas:**
 
-1. **Penggabungan Dataset & Reset ID:** Menggabungkan `hf_dataset.csv` (5.028 data) dan `youtube_comments_dataset.csv` (6.219 data) menjadi 11.247 data, lalu memperbarui urutan kolom `id` dari `1` hingga `11.247` agar tidak terjadi tabrakan nomor indeks.
-2. **Konversi Tipe Data Target:** Mengubah tipe data kolom `label` dari `float64` (`0.0` dan `1.0`) menjadi `int64` (`0` dan `1`) agar sesuai dengan format target klasifikasi biner.
-3. **Normalisasi Unicode (`NFKC`):** Menerapkan `unicodedata.normalize('NFKC')` untuk mengonversi karakter _stylized Unicode_ (seperti `𝐁𝐀𝐑𝐃𝐈𝟒𝐃`) menjadi huruf alfabet standar.
-4. **Pembersihan Noise & Normalisasi Leetspeak:** Mengubah teks menjadi huruf kecil (_lowercase_), menghapus tautan URL, `@mention`, emoji, serta tanda baca non-alfabet, dan menerjemahkan angka penyamaran pada kata campuran huruf-angka (`4`→`a`, `3`→`e`, `1`→`i`, `0`→`o`, `5`→`s`, `7`→`t`) agar kata seperti `g4cor` terbaca sebagai `gacor`.
-5. **Penghapusan Baris Kosong & Deduplikasi:** Menghapus **114 baris** yang menjadi kosong setelah pembersihan (teks yang semula hanya berisi tautan atau emoji) serta **575 baris duplikat**, sehingga menyisakan **10.558 data unik bersih**.
+1. **Penggabungan Dataset & Reset ID:** Menggabungkan `hf_dataset.csv` (5.028 data) dan `youtube_comments.csv` (1.000 data) menjadi **6.028 data**, lalu memperbarui urutan kolom `id` dari `1` hingga `6.028` agar tidak terjadi tabrakan nomor indeks.
+2. **Konversi Tipe Data Target:** Mengubah tipe data kolom `label` menjadi tipe bilangan bulat (`int`) bernilai `0` dan `1` agar sesuai dengan format target klasifikasi biner.
+3. **Normalisasi Unicode (`NFKC`):** Menerapkan `unicodedata.normalize("NFKC", str(teks))` untuk mengonversi karakter *stylized Unicode* menjadi huruf alfabet standar.
+4. **Pembersihan Noise & Normalisasi Leetspeak:** Mengubah teks menjadi huruf kecil (*lowercase*), menghapus tautan URL (`http\S+|www\.\S+`) dan `@mention` (`@\w+`), serta menerjemahkan angka penyamaran pada kata campuran huruf-angka (`4`→`a`, `3`→`e`, `1`→`i`, `0`→`o`, `5`→`s`, `7`→`t`) agar kata seperti `g4cor` terbaca sebagai `gacor`.
+5. **Penghapusan Baris Kosong & Deduplikasi:** Menghapus baris yang menjadi kosong setelah pembersihan serta baris duplikat pada kolom `clean_text` (total **491 baris** atau **8,15%** terhapus), sehingga menyisakan **5.537 data unik bersih** (Label `0`: **3.223 data** [58,21%], Label `1`: **2.314 data** [41,79%]).
 
 ### 5.2 Feature Engineering
 
 **Aktivitas:**
 
-1. **Ekstraksi Fitur TF-IDF (Unigram & Bigram):** Untuk model _Multinomial Naive Bayes_ dan _Random Forest_, teks bersih diekstraksi menggunakan `TfidfVectorizer(max_features=5000, ngram_range=(1, 2))` agar model mampu menangkap bobot kata tunggal sekaligus frasa kunci dua kata (seperti _"slot gacor"_ atau _"bonus member"_).
-2. **Tokenisasi Sekuens Integer:** Untuk model _Deep Learning_ (LSTM), setiap kata dikonversi menjadi indeks bilangan bulat menggunakan Keras `Tokenizer(num_words=10000, oov_token="<OOV>")`.
+1. **Ekstraksi Fitur TF-IDF (Unigram & Bigram):** Untuk model *Multinomial Naive Bayes* dan *Random Forest*, teks bersih diekstraksi menggunakan `TfidfVectorizer(max_features=5000, ngram_range=(1, 2))` sehingga menghasilkan matriks latih berdimensi `(4429, 5000)` yang mampu menangkap bobot kata tunggal sekaligus frasa kunci dua kata. *Vectorizer* disimpan ke `./models/tfidf_vectorizer.joblib`.
+2. **Tokenisasi Sekuens Integer:** Untuk model *Deep Learning* (LSTM), setiap kata dikonversi menjadi indeks bilangan bulat menggunakan Keras `Tokenizer(num_words=10000, oov_token="<OOV>")` dan disimpan ke `./models/lstm_tokenizer.joblib`.
 
 ### 5.3 Data Transformation
 
 **Aktivitas:**
 
-1. **Case Folding & Filtering Karakter:** Seluruh teks diseragamkan menjadi huruf kecil dan disaring hanya menyisakan karakter alfabet (`a-z`) serta spasi.
-2. **Sequence Padding & Truncating:** Untuk menyamakan dimensi input pada layer _Embedding_ LSTM, seluruh urutan token diseragamkan panjangnya menjadi **100 token** (`maxlen=100`, `padding='post'`). Pemilihan batas 100 token didasarkan pada hasil EDA di mana ~95% dokumen bersih memiliki panjang $\le 100$ kata.
+1. **Case Folding & Filtering Karakter:** Seluruh teks diseragamkan menjadi huruf kecil, disaring agar hanya menyisakan karakter alfabet (`a-z`) dan spasi (`re.sub(r"[^a-z\s]", " ", teks)`), serta dirapikan spasinya.
+2. **Sequence Padding & Truncating:** Untuk menyamakan dimensi input pada layer *Embedding* LSTM, seluruh urutan token diseragamkan panjangnya menjadi **100 token** (`maxlen=100`, `padding="post"`), sehingga menghasilkan matriks sekuens latih berdimensi `(4429, 100)`. Pemilihan batas 100 token didasarkan pada hasil EDA di mana mayoritas dokumen memiliki panjang di bawah 100 kata.
 
 ### 5.4 Data Splitting
 
-Sebanyak **10.558 data bersih** dibagi menggunakan **Stratified Split** berdasarkan kombinasi kolom `platform` dan `label` dengan `random_state=42`:
+Sebanyak **5.537 data bersih** dibagi menggunakan **Stratified Split** berdasarkan kombinasi kolom `platform` dan `label` (`strat_key`) dengan `random_state=42`, lalu disimpan ke `./data/processed/` (`train.csv`, `val.csv`, `test.csv`) dengan kolom `["id", "clean_text", "platform", "label"]`:
 
-- **Training set:** 80% (**8.446 sampel** — Label `0`: 4.878 [57,76%], Label `1`: 3.568 [42,24%])
-- **Validation set:** 10% (**1.056 sampel** — Label `0`: 610 [57,77%], Label `1`: 446 [42,23%])
-- **Test set:** 10% (**1.056 sampel** — Label `0`: 610 [57,77%], Label `1`: 446 [42,23%])
+- **Training set:** 80% (**4.429 sampel** — Label `0`: 2.578 [58,21%], Label `1`: 1.851 [41,79%])
+- **Validation set:** 10% (**554 sampel** — Label `0`: 322 [58,12%], Label `1`: 232 [41,88%])
+- **Test set:** 10% (**554 sampel** — Label `0`: 323 [58,30%], Label `1`: 231 [41,70%])
 
 **Alasan Pemilihan Strategi Splitting:**  
-Rasio **80 : 10 : 10** dipilih agar porsi 80% (8.446 sampel) memberikan cakupan kosakata yang memadai bagi pelatihan LSTM dan Random Forest, sementara masing-masing 10% (1.056 sampel) sudah representatif untuk validasi (_tuning_ dan _EarlyStopping_) serta pengujian akhir (_test set_). Penggunaan _stratified split_ berbasis gabungan `platform` dan `label` menjamin proporsi kelas target maupun asal platform tetap seragam di setiap subset, dan `random_state=42` menjamin hasil pembagian bersifat _reproducible_. Seluruh proses _fitting_ `TfidfVectorizer` dan `Tokenizer` dilakukan **hanya pada training set** untuk mencegah _data leakage_.
+Rasio **80 : 10 : 10** dipilih agar porsi 80% (4.429 sampel) memberikan cakupan kosakata yang memadai bagi pelatihan model ML klasik dan LSTM, sementara masing-masing 10% (554 sampel) digunakan secara terpisah untuk validasi (*tuning* dan *EarlyStopping*) serta pengujian akhir (*test set*). Penggunaan *stratified split* berbasis gabungan `platform` dan `label` menjaga proporsi kelas target maupun komposisi asal platform (`Facebook`, `TikTok`, `X`, `YouTube`) tetap merata di setiap subset, dan `random_state=42` menjamin hasil pembagian bersifat *reproducible*. Seluruh proses *fitting* `TfidfVectorizer` dan `Tokenizer` dilakukan **hanya pada training set** untuk mencegah *data leakage*.
 
 ### 5.5 Data Balancing
 
-Tidak dilakukan teknik _oversampling_ sintetis (seperti SMOTE) maupun _undersampling_ karena rasio kelas pada data latih sudah relatif seimbang (**57,76% kelas 0** vs **42,24% kelas 1**).
+Tidak dilakukan teknik *oversampling* sintetis (seperti SMOTE) maupun *undersampling* karena rasio kelas pada data latih sudah relatif seimbang (**58,21% kelas 0** vs **41,79% kelas 1**).
 
 ### 5.6 Ringkasan Data Preparation
 
-| Langkah                          | Apa yang Dilakukan                                                                                          | Mengapa Penting                                                                                                  | Bagaimana Implementasinya                                                                                              |
-| :------------------------------- | :---------------------------------------------------------------------------------------------------------- | :--------------------------------------------------------------------------------------------------------------- | :--------------------------------------------------------------------------------------------------------------------- |
-| **1. Integrasi & Cleaning Teks** | Menggabungkan 2 dataset, normalisasi NFKC, _lowercase_, hapus URL/mention/simbol, dan konversi _leetspeak_. | Menyatukan sumber data dan menyamakan variasi penulisan spam judi online agar dikenali sebagai fitur yang sama.  | Menggunakan `pd.concat()`, modul `unicodedata`, dan regex (`re`) dalam fungsi `bersihkan_teks()`.                      |
-| **2. Deduplikasi & Filtering**   | Menghapus 114 baris kosong dan 575 duplikat setelah pembersihan (tersisa 10.558 data).                      | Mencegah teks kembar bocor ke _validation/test set_ yang dapat membuat skor evaluasi bias.                       | Menggunakan `.drop_duplicates(subset=["clean_text"])` pada Pandas.                                                     |
-| **3. Stratified Splitting**      | Membagi data menjadi 8.446 _train_, 1.056 _val_, dan 1.056 _test_ berdasarkan `platform` + `label`.         | Menjaga proporsi kelas (~57,8% : 42,2%) dan komposisi platform tetap merata di setiap subset.                    | Menggunakan `train_test_split(..., stratify=df_clean["strat_key"], random_state=42)`.                                  |
-| **4. TF-IDF & Sequence Padding** | Pembobotan TF-IDF (5.000 fitur, unigram-bigram) dan tokenisasi + _padding_ (panjang 100).                   | Mengubah teks tidak terstruktur menjadi representasi numerik bagi model ML klasik dan LSTM tanpa _data leakage_. | `TfidfVectorizer` dan Keras `Tokenizer` di-_fit_ hanya pada `train_df`, lalu di-_transform_ ke `val_df` dan `test_df`. |
-
+| Langkah | Apa yang Dilakukan | Mengapa Penting | Bagaimana Implementasinya |
+| :--- | :--- | :--- | :--- |
+| **1. Integrasi & Cleaning Teks** | Menggabungkan 2 dataset (`6.028` data), normalisasi `NFKC`, *lowercase*, hapus URL/mention/simbol non-alfabet, dan konversi *leetspeak*. | Menyatukan sumber data dan menyamakan variasi penulisan spam judi online agar dikenali sebagai fitur yang sama. | Menggunakan `pd.concat()`, `unicodedata.normalize("NFKC", ...)`, dan regex (`re`) dalam fungsi `bersihkan_teks()`. |
+| **2. Deduplikasi & Filtering** | Menghapus baris kosong dan duplikat pada `clean_text` (491 baris terhapus, tersisa **5.537 data**). | Mencegah teks kembar bocor ke *validation/test set* yang dapat membuat skor evaluasi bias. | Menggunakan filter `df["clean_text"] != ""` dan `.drop_duplicates(subset=["clean_text"])` pada Pandas. |
+| **3. Stratified Splitting** | Membagi data menjadi **4.429** *train*, **554** *val*, dan **554** *test* berdasarkan `platform` + `label`. | Menjaga proporsi kelas (~58,2% : 41,8%) dan komposisi platform tetap merata di setiap subset. | Menggunakan `train_test_split(..., stratify=df_clean["strat_key"], random_state=42)` dan mengekspornya ke `./data/processed/*.csv`. |
+| **4. TF-IDF & Sequence Padding** | Pembobotan TF-IDF (5.000 fitur, unigram-bigram) dan tokenisasi + *padding* (panjang 100). | Mengubah teks tidak terstruktur menjadi representasi numerik bagi model ML klasik dan LSTM tanpa *data leakage*. | `TfidfVectorizer` dan Keras `Tokenizer` di-*fit* hanya pada `train_df`, di-*transform* ke `val_df` dan `test_df`, lalu disimpan ke `./models/*.joblib`. |
 ---
 
 ## 6. MODELING **[M + O]**
