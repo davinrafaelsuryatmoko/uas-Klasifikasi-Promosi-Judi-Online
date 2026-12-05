@@ -401,7 +401,7 @@ y_val_pred = model_baseline.predict(X_val)
 
 #### 6.1.4 Optimization: Objective, Hyperparameter & Regularisasi **[O]**
 
-**Objective/loss yang dioptimalkan:** [log-likelihood kelas terhadap fitur TF-IDF dan Regularisasi Laplace Smoothing]  
+**Objective/loss yang dioptimalkan:** Log-likelihood kelas terhadap fitur TF-IDF dengan regularisasi *Laplace Smoothing* (`alpha=1.0`).
 **Parameter yang digunakan:**
 
 ```
@@ -411,19 +411,34 @@ y_val_pred = model_baseline.predict(X_val)
 
 #### 6.1.5 Hasil Awal **[O → P]**
 
-Evaluasi awal dilakukan pada **Validation Set (1.056 sampel)** menggunakan `tfidf_vectorizer.joblib` yang di-_fit_ hanya pada data latih (_test set_ tetap disimpan untuk evaluasi akhir pada Bab 7):
+Evaluasi awal dilakukan pada **Validation Set (554 sampel)** menggunakan `tfidf_vectorizer.joblib` yang di-_fit_ hanya pada data latih (_test set_ tetap disimpan untuk evaluasi akhir pada Bab 7), dengan waktu pelatihan sebesar **0,0129 detik**:
 
-| Subset Data                       |  Accuracy  | Precision  |   Recall   |  F1-Score  |
-| :-------------------------------- | :--------: | :--------: | :--------: | :--------: |
-| **Training Set** (8.446 sampel)   |   0,9092   |   0,9618   |   0,8175   |   0,8838   |
-| **Validation Set** (1.056 sampel) | **0,8693** | **0,9400** | **0,7377** | **0,8266** |
+| Subset Data                     |  Accuracy  | Precision  |   Recall   |  F1-Score  |
+| :------------------------------ | :--------: | :--------: | :--------: | :--------: |
+| **Training Set** (4.429 sampel) |   0,9381   |   0,9834   |   0,8666   |   0,9213   |
+| **Validation Set** (554 sampel) | **0,9097** | **0,9789** | **0,8017** | **0,8815** |
 
 **Detail Evaluasi per Kelas (Validation Set):**
 
 | Kelas                       | Precision | Recall | F1-Score | Support |
 | :-------------------------- | :-------: | :----: | :------: | :-----: |
-| **0 - Bukan Promosi**       |  0,8343   | 0,9656 |  0,8951  |   610   |
-| **1 - Promosi Judi Online** |  0,9400   | 0,7377 |  0,8266  |   446   |
+| **0 - Bukan Promosi**       |  0,8736   | 0,9876 |  0,9271  |   322   |
+| **1 - Promosi Judi Online** |  0,9789   | 0,8017 |  0,8815  |   232   |
+
+Untuk meningkatkan nilai *Recall* pada kelas promosi yang masih berada di angka `0,8017`, dilakukan pencarian *hyperparameter* menggunakan `GridSearchCV` dengan skema *5-Fold Stratified Cross-Validation* (`scoring="f1"`, waktu *tuning* **0,45 detik**) pada ruang pencarian berikut:
+
+- `alpha`: `[0.05, 0.1, 0.25, 0.5, 1.0, 2.0]`
+- `fit_prior`: `[True, False]`
+
+Kombinasi parameter terbaik yang diperoleh adalah **`alpha = 0,05`** dan **`fit_prior = False`** dengan nilai *Best CV F1-Score* sebesar **0,9182**. Berikut perbandingan performa antara model baseline awal dan model hasil *tuning* pada *Validation Set*:
+
+| Model                      | Train F1 | Val Accuracy | Val Precision | Val Recall | Val F1-Score |
+| :------------------------- | :------: | :----------: | :-----------: | :--------: | :----------: |
+| **Multinomial NB (Awal)**  |  0,9213  |    0,9097    |  **0,9789**   |   0,8017   |    0,8815    |
+| **Multinomial NB (Tuned)** |  0,9496  |  **0,9296**  |    0,9707     | **0,8578** |  **0,9108**  |
+
+**Analisis Perubahan:**  
+Penyesuaian parameter `alpha` menjadi `0,05` (memperhalus dampak *smoothing* pada kata kunci yang jarang muncul) serta `fit_prior = False` berhasil meningkatkan **Val Recall** sebesar **+0,0561** (dari `0,8017` menjadi `0,8578`) dan **Val F1-Score** sebesar **+0,0293** (dari `0,8815` menjadi `0,9108`). Meskipun **Val Precision** mengalami sedikit penurunan sebesar `-0,0082`, nilainya tetap sangat tinggi di `0,9707` sehingga model *tuned* jauh lebih efektif dalam menjaring komentar promosi judi online tanpa mengorbankan ketepatan prediksi.
 
 ---
 
@@ -482,66 +497,65 @@ model_advanced.fit(X_train, y_train)
 
 | Model                         |  Accuracy  | Precision  |   Recall   |  F1-Score  |
 | :---------------------------- | :--------: | :--------: | :--------: | :--------: |
-| **Multinomial NB (Baseline)** |   0,8693   | **0,9400** |   0,7377   |   0,8266   |
-| **Random Forest (Awal)**      | **0,9233** |   0,9234   | **0,8924** | **0,9076** |
+| **Multinomial NB (Baseline)** |   0,9097   |   0,9789   |   0,8017   |   0,8815   |
+| **Random Forest (Awal)**      | **0,9386** | **0,9901** | **0,8621** | **0,9217** |
 
 #### Ringkasan Perbandingan
 
-- **Performa Keseluruhan:** Random Forest awal unggul pada **F1-Score** (`0,9076` vs `0,8266`, selisih **+0,0810**), **Accuracy** (`0,9233` vs `0,8693`, selisih **+0,0540**), dan **Recall** (`0,8924` vs `0,7377`, selisih **+0,1547**) pada _validation set_.
-- **Precision vs Recall:** Multinomial Naive Bayes memiliki **Precision** sedikit lebih tinggi (`0,9400` vs `0,9234`, selisih `-0,0166`), menandakan prediksinya untuk kelas promosi sangat konservatif, tetapi _Recall_-nya lebih rendah sehingga lebih banyak teks promosi yang terlewat.
-- **Alasan Perbedaan:** Kombinasi _threshold_ non-linear antarfitur TF-IDF pada Random Forest membantu menangkap variasi pola promosi judi online yang lebih luas dibandingkan asumsi independensi bersyarat pada Multinomial Naive Bayes.
+- **Performa Keseluruhan:** Random Forest awal unggul di seluruh metrik evaluasi pada _validation set_, yakni **F1-Score** (`0,9217` vs `0,8815`, selisih **+0,0402**), **Accuracy** (`0,9386` vs `0,9097`, selisih **+0,0289**), **Recall** (`0,8621` vs `0,8017`, selisih **+0,0604**), dan **Precision** (`0,9901` vs `0,9789`, selisih **+0,0112**).
+- **Precision vs Recall:** Selain memiliki tingkat ketepatan prediksi positif yang sangat tinggi (`0,9901`), Random Forest mampu menekan jumlah komentar promosi judi online yang terlewat sehingga _Recall_-nya meningkat cukup tajam dibanding Multinomial Naive Bayes.
+- **Alasan Perbedaan:** Kemampuan pohon keputusan dalam membentuk batas pemisahan non-linear dan menangkap interaksi antarfitur TF-IDF membuat Random Forest lebih efektif membedakan pola promosi terselubung maupun variasi kalimat dibandingkan asumsi independensi bersyarat pada Naive Bayes.
 
 #### 6.2.4 Optimization: Hyperparameter Tuning **[O]**
 
 **Parameter terbaik yang digunakan:**
 
 ```
-[Tuliskan parameter penting, contoh:]
 - n_estimators: 100
-- max_depth: 5
-- min_samples_split: 1
-- min_samples_leaf: None
+- max_depth: None
+- min_samples_split: 5
+- min_samples_leaf: 1
 - class_weight: 'balanced'
 ```
 
 **Hyperparameter Tuning:**
 
-- **Metode:** Randomized Search
+- **Metode:** `RandomizedSearchCV` (`n_iter=12`, total 36 _fit_, waktu eksekusi **75,56 detik**)
 - **Search space:**
   - `n_estimators`: `[100, 200, 300]`
   - `max_depth`: `[None, 60, 100]`
   - `min_samples_split`: `[2, 5, 10]`
   - `min_samples_leaf`: `[1, 2, 4]`
   - `class_weight`: `[None, 'balanced']`
-- **Skema validasi:** 3-Fold _Stratified Cross-Validation_ hanya pada _training set_, kemudian dievaluasi pada _validation set_.`
-- **Best CV F1-Score:** `0.9220`
-- **Skor validasi sebelum vs sesudah tuning:** Val F1-Score meningkat sebesar **+0,0040** (dari `0,9076` menjadi `0,9116`), Val Accuracy meningkat **+0,0028** (`0,9233` menjadi `0,9261`), dan Val Recall meningkat **+0,0089** (`0,8924` menjadi `0,9013`).
+- **Skema validasi:** 3-Fold _Stratified Cross-Validation_ (`scoring="f1"`) hanya pada _training set_, kemudian dievaluasi pada _validation set_.
+- **Best CV F1-Score:** `0,9302`
+- **Skor validasi sebelum vs sesudah tuning:** Val F1-Score meningkat sebesar **+0,0028** (dari `0,9217` menjadi `0,9245`), Val Accuracy meningkat **+0,0018** (`0,9386` menjadi `0,9404`), dan Val Recall meningkat **+0,0086** (`0,8621` menjadi `0,8707`).
 
 
 #### 6.2.5 Kontrol Overfitting **[O]**
+Pada parameter awal (`max_depth=None`, `min_samples_split=2`, `min_samples_leaf=1`), setiap pohon keputusan dalam Random Forest tumbuh bebas hingga daun murni sehingga skor *Training F1* mencapai `0,9957` dengan *generalization gap* sebesar `0,0740`. Untuk menekan risiko *overfitting* pada matriks TF-IDF berdimensi tinggi, diterapkan mekanisme regulasi selama proses *tuning*:
 
-Pada parameter awal (`max_depth=None`, `min_samples_split=2`, `min_samples_leaf=1`), setiap pohon keputusan dalam Random Forest tumbuh bebas sehingga skor *Training F1* mencapai `0,9963` dengan *generalization gap* sebesar `0,0887`. Untuk menekan risiko *overfitting* pada matriks TF-IDF, diterapkan mekanisme regulasi selama proses *tuning*:
-- **Pembatasan pemecahan node (`min_samples_split` & `min_samples_leaf`):** Menaikkan syarat jumlah sampel minimum agar pohon tidak membentuk cabang khusus hanya untuk menghafal satu-dua komentar *noise*.
-- **Pengujian kedalaman pohon (`max_depth`):** Membandingkan pohon tak terbatas dengan kedalaman terbatas (`60` dan `100`) untuk mencari titik keseimbangan terbaik antara *bias* dan *variance* pada fitur teks *sparse*.
-- **Penyeimbangan bobot kelas (`class_weight='balanced'`):** Memberikan bobot penalti kesalahan yang lebih seimbang bagi kelas promosi (`42,24%`) sehingga model lebih peka menangkap konten promosi (*Recall* naik) sekaligus menurunkan *Train–Val F1 gap* dari `0,0887` menjadi `0,0808`.
+- **Pembatasan pemecahan node (`min_samples_split` & `min_samples_leaf`):** Pengaturan optimal `min_samples_split=5` mensyaratkan minimal 5 sampel sebelum sebuah node dipecah, sehingga pohon tidak mudah membentuk cabang spesifik hanya untuk menghafal *noise* pada 1–2 komentar latih.
+- **Pengujian kedalaman pohon (`max_depth`):** Ruang pencarian menguji batasan kedalaman (`60` dan `100`) terhadap `None`; hasil terbaik tetap memanfaatkan `max_depth=None` yang telah dikendalikan secara efektif oleh `min_samples_split=5`.
+- **Penyeimbangan bobot kelas (`class_weight='balanced'`):** Memberikan bobot penalti kesalahan yang proporsional terhadap kelas promosi sebagai kelas minoritas sehingga model lebih peka menangkap konten promosi (*Recall* naik) sekaligus menurunkan *Train–Val F1 gap* dari `0,0740` menjadi `0,0698`.
 
 #### 6.2.6 Hasil Model **[O → P]**
 
-Perbandingan performa Random Forest sebelum dan sesudah *hyperparameter tuning* pada **Validation Set**:
+Perbandingan performa Random Forest sebelum dan sesudah *hyperparameter tuning* pada **Validation Set (554 sampel)**:
 
-| Model | Train F1 | Val Accuracy | Val Precision | Val Recall | Val F1-Score | Gap (Train–Val F1) |
-| :--- | :---: | :---: | :---: | :---: | :---: | :---: |
-| **Random Forest (Awal)** | 0,9963 | 0,9233 | **0,9234** | 0,8924 | 0,9076 | 0,0887 |
-| **Random Forest (Tuned)** | 0,9924 | **0,9261** | 0,9220 | **0,9013** | **0,9116** | **0,0808** |
+| Model                     | Train F1 | Val Accuracy | Val Precision | Val Recall | Val F1-Score | Gap (Train–Val F1) |
+| :------------------------ | :------: | :----------: | :-----------: | :--------: | :----------: | :----------------: |
+| **Random Forest (Awal)**  |  0,9957  |    0,9386    |  **0,9901**   |   0,8621   |    0,9217    |       0,0740       |
+| **Random Forest (Tuned)** |  0,9943  |  **0,9404**  |    0,9854     | **0,8707** |  **0,9245**  |     **0,0698**     |
 
-**Detail Evaluasi per Kelas dari Random Forest Tuned:**
+**Detail Evaluasi per Kelas dari Random Forest Tuned (Validation Set):**
 
-| Kelas | Precision | Recall | F1-Score | Support |
-| :--- | :---: | :---: | :---: | :---: |
-| **0 - Bukan Promosi** | 0,9290 | 0,9443 | 0,9366 | 610 |
-| **1 - Promosi Judi Online** | 0,9220 | 0,9013 | 0,9116 | 446 |
+| Kelas                       | Precision | Recall | F1-Score | Support |
+| :-------------------------- | :-------: | :----: | :------: | :-----: |
+| **0 - Bukan Promosi**       |  0,9140   | 0,9907 |  0,9508  |   322   |
+| **1 - Promosi Judi Online** |  0,9854   | 0,8707 |  0,9245  |   232   |
 
-Hasil *tuning* berhasil meningkatkan performa generalisasi model pada *validation set* sekaligus memperkecil *generalization gap* sebesar `0,0079` dibanding konfigurasi awal. Peningkatan terutama terlihat pada *Recall* kelas promosi (`0,8924` $\rightarrow$ `0,9013`) dengan penurunan *Precision* yang sangat kecil (`-0,0014`), sehingga lebih sedikit konten promosi judi online yang lolos dari deteksi.
+Hasil *tuning* berhasil meningkatkan performa generalisasi model pada *validation set* sekaligus memperkecil *generalization gap* sebesar `0,0042` dibanding konfigurasi awal. Peningkatan terlihat pada *Recall* kelas promosi (`0,8621` $\rightarrow$ `0,8707`) dengan penurunan *Precision* yang sangat kecil (`-0,0047`), sehingga lebih banyak komentar promosi judi online dapat terdeteksi tanpa menurunkan keandalan prediksi.
 
 ### 6.3 Model 3 — Deep Learning Model (WAJIB)
 
