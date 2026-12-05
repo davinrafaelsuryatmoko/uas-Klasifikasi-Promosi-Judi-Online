@@ -547,10 +547,9 @@ Hasil *tuning* berhasil meningkatkan performa generalisasi model pada *validatio
 
 #### 6.3.1 Deskripsi Model **[M]**
 
-**Nama Model:** [Long Short-Term Memory (LSTM)]
+**Nama Model:** Long Short-Term Memory (LSTM)
 
-** (Centang) Jenis Deep Learning: **
-
+**Jenis Deep Learning:**
 - [ ] Multilayer Perceptron (MLP) - untuk tabular
 - [ ] Convolutional Neural Network (CNN) - untuk image
 - [x] Recurrent Neural Network (LSTM/GRU) - untuk sequential/text
@@ -560,84 +559,81 @@ Hasil *tuning* berhasil meningkatkan performa generalisasi model pada *validatio
 - [ ] Neural Collaborative Filtering - untuk recommender
 
 **Alasan Pemilihan:**  
-[Mengapa arsitektur ini cocok untuk dataset Anda? LSTM dipilih karena dataset yang digunakan berbentuk teks berbahasa Indonesia. Model ini dapat mempertimbangkan urutan kata dan hubungan antarkata yang mungkin berpengaruh terhadap makna sebuah kalimat]
+LSTM dipilih karena data pada proyek ini berupa teks media sosial dan komentar YouTube berbahasa Indonesia yang maknanya sangat bergantung pada **urutan kata dan konteks kalimat**. Berbeda dengan Multinomial Naive Bayes dan Random Forest (berbasis TF-IDF) yang hanya melihat kemunculan kata secara terpisah, LSTM membaca kalimat secara berurutan dari awal hingga akhir sehingga lebih baik dalam membedakan konteks kalimat—misalnya antara imbauan *"stop judi online"* dengan ajakan promosi *"daftar slot gacor hari ini"*.
 
 #### 6.3.2 Arsitektur Model, Hypothesis Space & Inductive Bias **[M]**
 
-**Inductive bias arsitektur:** [LSTM → ketergantungan sekuensial (memproses urutan kata berurutan dan menyimpan memori konteks penting lewat cell state]  
-**Hypothesis space:** [Kapasitas model yang ditentukan oleh susunan layer (Embedding → SpatialDropout1D → LSTM → Dense → Dropout → Output), jumlah unit/dimensi (vocab_size, embedding_dim, unit LSTM, dan unit Dense), serta jumlah parameter latih pada model.]
+- **Inductive bias arsitektur:** LSTM memiliki asumsi **ketergantungan berurutan (*sequential dependency*)**. Artinya, model menganggap urutan kemunculan kata menentukan makna kalimat, lalu menyimpan informasi penting dari kata-kata sebelumnya melalui memori internal (*cell state*) sambil mengabaikan informasi yang tidak relevan.
+- **Hypothesis space:** Ruang fungsi non-linear yang mampu dipelajari oleh susunan layer (`Embedding` $\rightarrow$ `LSTM` $\rightarrow$ `Dense` $\rightarrow$ `Dropout` $\rightarrow$ `Output`) dengan kapasitas total **675.137 parameter** yang seluruhnya dapat dilatih (*trainable*).
 
 **Deskripsi Layer:**
 
-[Jelaskan arsitektur secara detail atau buat tabel]
-
-**Contoh:**
-
-**Deskripsi Layer:**
-
-| No | Layer | Output Shape | Param # | Fungsi Singkat |
+| No | Layer (Tipe) | Output Shape | Jumlah Parameter | Fungsi Singkat |
 | :---: | :--- | :--- | :---: | :--- |
-| 1 | `dense` (Dense) | `(None, 128)` | 640,128 | Proyeksi linier + `ReLU` dari 5.000 fitur TF-IDF ke 128 unit tersembunyi |
-| 2 | `batch_normalization` | `(None, 128)` | 512 | Menormalkan aktivasi per *batch* agar pelatihan lebih stabil |
-| 3 | `dropout` (Dropout) | `(None, 128)` | 0 | Mengacak 40% unit untuk mengurangi *overfitting* |
-| 4 | `dense_1` (Dense) | `(None, 64)` | 8,256 | Mempelajari kombinasi fitur lanjutan dengan aktivasi `ReLU` |
-| 5 | `batch_normalization_1` | `(None, 64)` | 256 | Menormalkan aktivasi pada *hidden layer* kedua |
-| 6 | `dropout_1` (Dropout) | `(None, 64)` | 0 | Mengacak 30% unit sebelum lapisan keluaran |
-| 7 | `dense_2` (Dense) | `(None, 1)` | 65 | Menghasilkan probabilitas prediksi biner (`sigmoid`) untuk kelas promosi (`1`) vs bukan (`0`)
+| 1 | `embedding` (`Embedding`) | `(None, 100, 64)` | 640.000 | Mengubah setiap ID kata (dari 10.000 kosakata) menjadi vektor angka berdimensi 64 agar kemiripan makna kata bisa dipelajari (`mask_zero=True`) |
+| 2 | `lstm` (`LSTM`) | `(None, 64)` | 33.024 | Membaca urutan 100 kata menggunakan 64 unit memori untuk menangkap konteks kalimat (`dropout=0.2`) |
+| 3 | `dense` (`Dense`) | `(None, 32)` | 2.080 | Lapisan tersembunyi (*hidden layer*) dengan aktivasi `ReLU` untuk merangkum pola fitur sebelum klasifikasi |
+| 4 | `dropout` (`Dropout`) | `(None, 32)` | 0 | Mematikan 30% neuron secara acak saat latihan agar model tidak sekadar menghafal data latih (*overfitting*) |
+| 5 | `dense_1` (`Dense`) | `(None, 1)` | 33 | Lapisan keluaran dengan aktivasi `sigmoid` yang menghasilkan probabilitas `0`–`1` (bukan promosi vs promosi judi) |
 
-- **Total parameters:** `649,217`[cite: 2]
-- **Trainable parameters:** `648,833`[cite: 2]
+- **Total parameters:** `675.137` (2,58 MB)
+- **Trainable parameters:** `675.137` (2,58 MB)
+- **Non-trainable parameters:** `0`
 
 #### 6.3.3 Input & Preprocessing Khusus **[M]**
 
-**Input shape:** [`(8446, 5000)` untuk *training set* dan `(1056, 5000)` untuk *validation set* (tipe `float32`, `input_dim = 5000`)]  
-**Preprocessing khusus untuk DL:**
+**Input shape:** `(8446, 100)` untuk *training set* dan `(1056, 100)` untuk *validation set* (setiap komentar direpresentasikan sebagai deretan 100 angka bulat/integer).
 
-- Mengonversi matriks TF-IDF (`5.000` fitur *unigram–bigram*) dari format *sparse* menjadi *dense array* `float32` agar kompatibel dengan lapisan `Dense` di Keras[cite: 2].
-- Menggunakan `BatchNormalization` untuk menstabilkan distribusi aktivasi antar-*batch* dan `Dropout` (`0.4` dan `0.3`) sebagai regularisasi agar tidak menghafal pola latih[cite: 2].
+**Preprocessing khusus untuk Deep Learning:**
+- **Tokenisasi Sekuens Integer:** Teks bersih diubah menjadi deretan ID kata menggunakan `lstm_tokenizer.joblib` (`num_words=10000`, `oov_token="<OOV>"`) yang sudah di-*fit* hanya pada data latih untuk mencegah kebocoran data (*data leakage*).
+- **Sequence Padding & Truncating:** Panjang seluruh kalimat diseragamkan menjadi **100 token** (`maxlen=100`, `padding="post"`, `truncating="post"`). Kalimat yang kurang dari 100 kata diisi angka `0` di bagian belakang, sedangkan kalimat yang terlalu panjang dipotong.
+- **Zero Masking (`mask_zero=True`):** Diaktifkan pada layer *Embedding* agar angka `0` pengisi kosong di belakang kalimat pendek diabaikan saat diproses oleh LSTM.
+- **Tanpa Augmentasi Teks:** Tidak dilakukan augmentasi buatan agar variasi bahasa gaul dan istilah lokal pada komentar media sosial Indonesia tetap sesuai kondisi aslinya.
 
 #### 6.3.4 Optimization: Konfigurasi Training **[O]**
 
-**Training Configuration:**
+**Training Configuration (Tahap Awal / Sanity Check Minggu 4):**
 
-```
-- **Optimizer:** Adam
-- **Learning rate:** `1e-3` (`0.001`)
-- **Loss function:** `binary_crossentropy`
-- **Metrics:** `accuracy`, `auc`
-- **Batch size:** `64`
-- **Epochs:** Maksimal `15` epochs (berhenti pada epoch ke-7 / indeks `0–6` akibat *EarlyStopping*)
-- **Validation split:** Menggunakan *validation set* terpisah (`val.csv`, `1.056` sampel); *test set* tidak digunakan
-- **Callbacks:** `EarlyStopping` (`monitor="val_loss"`, `patience=3`, `restore_best_weights=True`)
-- **Regularisasi:** `Dropout` (`0.4` dan `0.3`) serta `BatchNormalization`
+```text
+- Optimizer        : Adam
+- Learning rate    : 1e-3 (0,001)
+- Loss function    : binary_crossentropy
+- Metrics          : accuracy, auc (dilengkapi evaluasi F1-Score, Precision, dan Recall)
+- Batch size       : 32
+- Epochs           : 5 (training awal / sanity check; optimasi penuh >=10 epoch di Minggu 5)
+- Validation data  : Validation set terpisah (val.csv, 1.056 sampel); test set belum dipakai
+- Callbacks        : Belum dipasang pada sanity check (EarlyStopping & ModelCheckpoint di Minggu 5)
+- Regularisasi     : Dropout 0,2 pada layer LSTM dan Dropout 0,3 setelah layer Dense
 ```
 
-**Eksperimen optimasi (minimal 2 konfigurasi dibandingkan):**
+**Eksperimen Optimasi (Perbandingan Konfigurasi):**
 
 | Eksperimen | Learning Rate | Batch Size | Regularisasi | Val Loss | Val Metric |
-| ---------- | ------------- | ---------- | ------------ | -------- | ---------- |
-| Exp-1 | `1e-3` | `64` | `Dropout(0.4, 0.3)`, `BatchNorm`, `EarlyStopping` | `0.3428` | Acc: `0.9100`, AUC: `0.9591` |
-| Exp-2 | `5e-4` | `32` | `Dropout(0.5, 0.4)`, `L2(1e-4)`, `BatchNorm`, `EarlyStopping` | `0.2501` | Acc: `0.9157`, AUC: `0.9702` |
+| :--- | :---: | :---: | :--- | :---: | :--- |
+| **Exp-1** *(Sanity Check, 5 Epoch)* | `1e-3` | `32` | `Dropout(0.2, 0.3)` | `0,2932` *(terbaik: `0,1944` di Epoch 2)* | Acc: `0,9242`, F1: `0,9109`, AUC: `0,9668` |
+| **Exp-2** *(Optimasi Minggu 5)* | *(Akan diisi di Minggu 5)* | *(Akan diisi)* | *(Akan diisi)* | *(Akan diisi)* | *(Akan diisi)* |
+
+> **Catatan Hasil Training Awal:** Pada *sanity check* 5 epoch (waktu latih `28,74 detik` di GPU T4 Google Colab), *training loss* berhasil turun tajam dari `0,3550` menjadi `0,0354` tanpa error. Model mencapai titik terbaik di **Epoch 2** (`val_loss = 0,1944`, `val_accuracy = 0,9347`, `val_auc = 0,9767`), lalu mulai menunjukkan tanda *overfitting* pada Epoch 3–5 karena *val_loss* kembali naik ke `0,2932`. Temuan ini akan diperbaiki melalui tuning *learning rate*, penambahan regularisasi, dan pemasangan *callbacks* pada Minggu 5.
 
 #### 6.3.5 Implementasi (Ringkas) **[M + O]**
 
-**Framework:** TensorFlow/Keras / PyTorch
+**Framework:** TensorFlow / Keras
 
 ```python
 import tensorflow as tf
 from tensorflow import keras
-from tensorflow.keras import layers, callbacks
+from tensorflow.keras import layers
+
+tf.keras.utils.set_random_seed(42)
 
 model_dl = keras.Sequential([
-    keras.Input(shape=(input_dim,)),
-    layers.Dense(128, activation="relu"),
-    layers.BatchNormalization(),
-    layers.Dropout(0.4),
-    layers.Dense(64, activation="relu"),
-    layers.BatchNormalization(),
+    keras.Input(shape=(100,)),
+    layers.Embedding(input_dim=10000, output_dim=64, mask_zero=True),
+    layers.LSTM(64, dropout=0.2),
+    layers.Dense(32, activation="relu"),
     layers.Dropout(0.3),
     layers.Dense(1, activation="sigmoid")
-], name="mlp_tfidf_classifier")
+], name="lstm_gambling_classifier")
 
 model_dl.compile(
     optimizer=keras.optimizers.Adam(learning_rate=1e-3),
@@ -645,20 +641,16 @@ model_dl.compile(
     metrics=["accuracy", keras.metrics.AUC(name="auc")]
 )
 
-early_stopping = callbacks.EarlyStopping(
-    monitor="val_loss",
-    patience=3,
-    restore_best_weights=True
-)
-
+# Training awal (sanity check 5 epoch pada Minggu 4)
 history = model_dl.fit(
-    X_train_dl, y_train,
-    validation_data=(X_val_dl, y_val),
-    epochs=15,
-    batch_size=64,
-    callbacks=[early_stopping]
+    X_train_seq, y_train,
+    validation_data=(X_val_seq, y_val),
+    epochs=5,
+    batch_size=32,
+    verbose=1
 )
 ```
+
 #### 6.3.6 Training Process & Diagnosis Optimasi **[O]**
 
 **Training Time:**  
