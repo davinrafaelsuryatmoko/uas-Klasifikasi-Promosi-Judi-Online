@@ -596,7 +596,7 @@ LSTM dipilih karena data pada proyek ini berupa teks media sosial dan komentar Y
 
 #### 6.3.3 Input & Preprocessing Khusus **[M]**
 
-**Input shape:** `(8446, 100)` untuk *training set* dan `(1056, 100)` untuk *validation set* (setiap komentar direpresentasikan sebagai deretan 100 angka bulat/integer).
+**Input shape:** `(4429, 100)` untuk *training set* dan `(554, 100)` untuk *validation set*.
 
 **Preprocessing khusus untuk Deep Learning:**
 - **Tokenisasi Sekuens Integer:** Teks bersih diubah menjadi deretan ID kata menggunakan `lstm_tokenizer.joblib` (`num_words=10000`, `oov_token="<OOV>"`) yang sudah di-*fit* hanya pada data latih untuk mencegah kebocoran data (*data leakage*).
@@ -614,9 +614,9 @@ LSTM dipilih karena data pada proyek ini berupa teks media sosial dan komentar Y
 - Loss function    : binary_crossentropy
 - Metrics          : accuracy, auc (dilengkapi evaluasi F1-Score, Precision, dan Recall)
 - Batch size       : 32
-- Epochs           : 5 (training awal / sanity check; optimasi penuh >=10 epoch di Minggu 5)
-- Validation data  : Validation set terpisah (val.csv, 1.056 sampel); test set belum dipakai
-- Callbacks        : Belum dipasang pada sanity check (EarlyStopping & ModelCheckpoint di Minggu 5)
+- Epochs           : 15 (berhenti otomatis pada Epoch 5 melalui EarlyStopping)
+- Validation data  : Validation set terpisah (val.csv, 554 sampel); test set belum dipakai
+- Callbacks        : EarlyStopping (monitor="val_loss", patience=3, restore_best_weights=True)
 - Regularisasi     : Dropout 0,2 pada layer LSTM dan Dropout 0,3 setelah layer Dense
 ```
 
@@ -624,10 +624,10 @@ LSTM dipilih karena data pada proyek ini berupa teks media sosial dan komentar Y
 
 | Eksperimen | Learning Rate | Batch Size | Regularisasi | Val Loss | Val Metric |
 | :--- | :---: | :---: | :--- | :---: | :--- |
-| **Exp-1** *(Sanity Check, 5 Epoch)* | `1e-3` | `32` | `Dropout(0.2, 0.3)` | `0,2932` *(terbaik: `0,1944` di Epoch 2)* | Acc: `0,9242`, F1: `0,9109`, AUC: `0,9668` |
+| **Exp-1** *(Sanity Check, EarlyStopping)* | `1e-3` | `32` | `Dropout(0.2, 0.3)` | `0,1392` *(terbaik di Epoch 2)* | Acc: `0,9531`, Prec: `0,9640`, Rec: `0,9224`, F1: `0,9427`, AUC: `0,9869` |
 | **Exp-2** *(Optimasi Minggu 5)* | *(Akan diisi di Minggu 5)* | *(Akan diisi)* | *(Akan diisi)* | *(Akan diisi)* | *(Akan diisi)* |
 
-> **Catatan Hasil Training Awal:** Pada *sanity check* 5 epoch (waktu latih `28,74 detik` di GPU T4 Google Colab), *training loss* berhasil turun tajam dari `0,3550` menjadi `0,0354` tanpa error. Model mencapai titik terbaik di **Epoch 2** (`val_loss = 0,1944`, `val_accuracy = 0,9347`, `val_auc = 0,9767`), lalu mulai menunjukkan tanda *overfitting* pada Epoch 3–5 karena *val_loss* kembali naik ke `0,2932`. Temuan ini akan diperbaiki melalui tuning *learning rate*, penambahan regularisasi, dan pemasangan *callbacks* pada Minggu 5.
+> **Catatan Hasil Training Awal:** Pada *sanity check* dengan batas maksimal 15 epoch (waktu latih `15,61 detik` di GPU T4 Google Colab), *training loss* turun tajam dari `0,3817` menjadi `0,0130` tanpa error. Model mencapai titik terbaik di **Epoch 2** (`val_loss = 0,1392`, `val_accuracy = 0,9531`, `val_auc = 0,9869`), lalu mulai menunjukkan tanda *overfitting* pada Epoch 3–5 sehingga `EarlyStopping` menghentikan proses secara otomatis di Epoch 5 dan mengembalikan bobot terbaik dari Epoch 2.
 
 #### 6.3.5 Implementasi (Ringkas) **[M + O]**
 
@@ -636,7 +636,7 @@ LSTM dipilih karena data pada proyek ini berupa teks media sosial dan komentar Y
 ```python
 import tensorflow as tf
 from tensorflow import keras
-from tensorflow.keras import layers
+from tensorflow.keras import layers, callbacks
 
 tf.keras.utils.set_random_seed(42)
 
@@ -655,12 +655,20 @@ model_dl.compile(
     metrics=["accuracy", keras.metrics.AUC(name="auc")]
 )
 
-# Training awal (sanity check 5 epoch pada Minggu 4)
+early_stopping = callbacks.EarlyStopping(
+    monitor="val_loss",
+    patience=3,
+    restore_best_weights=True,
+    verbose=1
+)
+
+# Training awal dengan EarlyStopping (berhenti otomatis di Epoch 5, bobot terbaik Epoch 2)
 history = model_dl.fit(
     X_train_seq, y_train,
     validation_data=(X_val_seq, y_val),
-    epochs=5,
+    epochs=15,
     batch_size=32,
+    callbacks=[early_stopping],
     verbose=1
 )
 ```
