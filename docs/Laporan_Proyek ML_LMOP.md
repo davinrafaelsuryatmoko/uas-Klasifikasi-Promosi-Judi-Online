@@ -117,10 +117,10 @@ Jelaskan dalam 1 paragraf pendek bagaimana proyek Anda melewati tahap L → M �
 
 Rumuskan masalah dalam kerangka _Learning Problem_:
 
-| Komponen      | Pertanyaan Panduan                                                                                          | Jawaban Anda                                                                                                                                                                                                                                                             |
-| ------------- | ----------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| **Target**    | Apa yang diprediksi? Jenis tugas (klasifikasi biner/multikelas, regresi, forecasting, clustering, dll.)?    | [ Mengklasifikasikan teks menjadi dua kelas: promosi judi online (1) dan bukan promosi judi online (0). Jenis tugas: Binary Classification. ]                                                                                                                            |
-| **Objective** | Apa yang dioptimalkan/diminimalkan secara matematis (misal: cross-entropy, MSE)? Metrik keberhasilan utama? | [ Meminimalkan kesalahan prediksi menggunakan fungsi loss Cross-Entropy dan memperoleh nilai F1-Score yang baik. ]                                                                                                                                                       |
+| Komponen      | Pertanyaan Panduan                                                                                          | Jawaban Anda                                                                                                                                                                                                                                                            |
+| ------------- | ----------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Target**    | Apa yang diprediksi? Jenis tugas (klasifikasi biner/multikelas, regresi, forecasting, clustering, dll.)?    | [ Mengklasifikasikan teks menjadi dua kelas: promosi judi online (1) dan bukan promosi judi online (0). Jenis tugas: Binary Classification. ]                                                                                                                           |
+| **Objective** | Apa yang dioptimalkan/diminimalkan secara matematis (misal: cross-entropy, MSE)? Metrik keberhasilan utama? | [ Meminimalkan kesalahan prediksi menggunakan fungsi loss Cross-Entropy dan memperoleh nilai F1-Score yang baik. ]                                                                                                                                                      |
 | **Data**      | Sumber, ukuran, jenis, dan asumsi tentang data (i.i.d.? distribusi train vs test?)                          | [ Gabungan dataset teks berbahasa Indonesia dari Indonesian Online Gambling Promotion Multimodal Dataset (0xRafie, 5.028 data) dan dataset hasil crawling mandiri komentar YouTube berbahasa Indonesia (1.000 data), dengan total 6.028 data berlabel biner (0 dan 1) ] |
 
 ### 3.3 Goals
@@ -240,13 +240,13 @@ Model akan dilatih minimal 10 epoch, kemudian dievaluasi menggunakan data testin
 **Sumber Dataset:**
 
 1. **Indonesian Online Gambling Promotion Multimodal Dataset** (`hf_dataset.csv`, Hugging Face – `0xRafie`): https://huggingface.co/datasets/0xRafie/indonesian-gambling-multimodal-dataset (5.028 data dari platform X, TikTok, dan Facebook).
-2. **YouTube Comments Gambling Dataset** (`youtube_comments.csv`, hasil *crawling* mandiri dari kolom komentar YouTube berbahasa Indonesia sebanyak 1.000 data).
+2. **YouTube Comments Gambling Dataset** (`youtube_comments.csv`, hasil _crawling_ mandiri dari kolom komentar YouTube berbahasa Indonesia sebanyak 1.000 data).
 
 **Deskripsi Dataset (Gabungan):**
 
 - **Jumlah baris (rows):** 6.028 data (5.028 data dari `hf_dataset.csv` + 1.000 data dari `youtube_comments.csv`)
 - **Jumlah kolom (columns/features):** 5 kolom (`id`, `text_caption`, `image_path`, `platform`, `label`)
-- **Tipe data:** Teks dan Gambar (*Multimodal* pada dataset `0xRafie`, sedangkan dataset YouTube murni teks; penelitian ini berfokus pada fitur teks `text_caption`)
+- **Tipe data:** Teks dan Gambar (_Multimodal_ pada dataset `0xRafie`, sedangkan dataset YouTube murni teks; penelitian ini berfokus pada fitur teks `text_caption`)
 - **Ukuran dataset:** Sekitar 938 MB dari dataset `0xRafie` (termasuk file gambar) ditambah file `youtube_comments.csv`
 - **Format file:** CSV (`hf_dataset.csv` dan `youtube_comments.csv`) serta JPG (untuk file gambar pada dataset `0xRafie`)
 
@@ -270,13 +270,13 @@ Fokus utama pemodelan adalah kolom `text_caption` sebagai fitur input dan `label
 
 Jelaskan kondisi dan permasalahan data:
 
-- **Missing Values:** Tidak ditemukan *missing values* (0% pada seluruh 6.028 baris dan 5 kolom).
-- **Duplicate Data:** Ditemukan **210 duplikat teks** pada data mentah sebelum pembersihan. Setelah dilakukan normalisasi teks serta penghapusan baris kosong dan duplikat pada tahap *Data Preparation*, jumlah data berkurang **491 baris (8,15%)** menjadi **5.537 sampel bersih**.
-- **Outliers:** Panjang teks memiliki rata-rata **38,74 kata**, median **17 kata**, dan persentil ke-75 sebesar **35 kata**, namun terdapat *outlier* teks sangat panjang hingga **1.359 kata**. Untuk menjaga efisiensi pelatihan model sekuensial (LSTM), panjang urutan input dibatasi pada **100 kata**.
+- **Missing Values:** Tidak ditemukan _missing values_ (0% pada seluruh 6.028 baris dan 5 kolom).
+- **Duplicate Data:** Ditemukan **210 duplikat teks** pada data mentah sebelum pembersihan. Setelah dilakukan normalisasi teks serta penghapusan baris kosong dan duplikat pada tahap _Data Preparation_, jumlah data berkurang **491 baris (8,15%)** menjadi **5.537 sampel bersih**.
+- **Outliers:** Panjang teks memiliki rata-rata **38,74 kata**, median **17 kata**, dan persentil ke-75 sebesar **35 kata**, namun terdapat _outlier_ teks sangat panjang hingga **1.359 kata**. Untuk menjaga efisiensi pelatihan model sekuensial (LSTM), panjang urutan input dibatasi pada **100 kata**.
 - **Imbalanced Data:** Dataset gabungan awal memiliki distribusi kelas yang relatif berimbang, yaitu **55,29% bukan promosi / kelas `0` (3.333 data)** dan **44,71% promosi judi online / kelas `1` (2.695 data)**. Setelah pembersihan dan deduplikasi (5.537 data), proporsinya menjadi **58,21% kelas `0` (3.223 data)** dan **41,79% kelas `1` (2.314 data)**.
-- **Noise:** Ditemukan berbagai variasi teks tidak baku khas media sosial dan komentar YouTube, meliputi **2.423 tautan (`http`)** dan **526 *mention* (`@`)**, serta penggunaan karakter *stylized Unicode*, tanda baca/simbol, dan kombinasi huruf-angka (*leetspeak* seperti `4`, `3`, `1`, `0`, `5`, `7`).
+- **Noise:** Ditemukan berbagai variasi teks tidak baku khas media sosial dan komentar YouTube, meliputi **2.423 tautan (`http`)** dan **526 _mention_ (`@`)**, serta penggunaan karakter _stylized Unicode_, tanda baca/simbol, dan kombinasi huruf-angka (_leetspeak_ seperti `4`, `3`, `1`, `0`, `5`, `7`).
 - **Data Quality Issues:** Proporsi label `0` dan `1` bervariasi di setiap platform sehingga pembagian data perlu mempertimbangkan asal platform. Selain itu, pada sebagian teks promosi terdapat penyamaran berbasis tanda baca pemisah (seperti `g.a.c.o.r`) atau karakter simbol di luar normalisasi `NFKC` yang perlu diperhatikan pada tahap pembersihan teks.
-- **Asumsi Data (i.i.d., distribusi train-test, potensi data leakage):** Data diasumsikan mewakili pola konten promosi dan non-promosi pada media sosial serta komentar YouTube. Data *training*, *validation*, dan *testing* harus dipisahkan dengan *stratified split* sebelum tahap *fitting* TF-IDF maupun *tokenizer* agar tidak terjadi *data leakage*.
+- **Asumsi Data (i.i.d., distribusi train-test, potensi data leakage):** Data diasumsikan mewakili pola konten promosi dan non-promosi pada media sosial serta komentar YouTube. Data _training_, _validation_, dan _testing_ harus dipisahkan dengan _stratified split_ sebelum tahap _fitting_ TF-IDF maupun _tokenizer_ agar tidak terjadi _data leakage_.
 
 ### 4.4 Exploratory Data Analysis (EDA) - (**OPSIONAL**)
 
@@ -299,21 +299,21 @@ Jelaskan kondisi dan permasalahan data:
 ![Distribusi Kelas Target per Platform](../reports/figures/01_class_distribution_platform.png)
 
 **Insight:**  
-Platform **X** menyumbang jumlah data terbanyak (**2.167 data** / 35,95%), diikuti **TikTok** (**1.442 data** / 23,92%), **Facebook** (**1.419 data** / 23,54%), dan **YouTube** (**1.000 data** / 16,59%). Karena proporsi label `0` (55,29%) dan `1` (44,71%) tersebar berbeda di tiap platform, pembagian data dirancang menggunakan *stratified split* berbasis kombinasi `platform_label` agar setiap subset (`train`, `val`, dan `test`) mewakili seluruh platform secara proporsional.
+Platform **X** menyumbang jumlah data terbanyak (**2.167 data** / 35,95%), diikuti **TikTok** (**1.442 data** / 23,92%), **Facebook** (**1.419 data** / 23,54%), dan **YouTube** (**1.000 data** / 16,59%). Karena proporsi label `0` (55,29%) dan `1` (44,71%) tersebar berbeda di tiap platform, pembagian data dirancang menggunakan _stratified split_ berbasis kombinasi `platform_label` agar setiap subset (`train`, `val`, dan `test`) mewakili seluruh platform secara proporsional.
 
 #### Visualisasi 2: Distribusi Panjang Kata per Kelas
 
 ![Distribusi Panjang Kata per Kelas](../reports/figures/02_word_length_distribution.png)
 
 **Insight:**  
-Sebaran jumlah kata berbentuk menceng ke kanan (*right-skewed*) dengan rata-rata **38,74 kata**, median **17 kata**, dan persentil ke-75 berada pada **35 kata**, sementara panjang maksimum mencapai **1.359 kata**. Penetapan batas *padding* sebesar **100 kata** pada model LSTM sudah mencakup mayoritas distribusi dokumen tanpa terbebani *outlier* teks yang terlalu panjang.
+Sebaran jumlah kata berbentuk menceng ke kanan (_right-skewed_) dengan rata-rata **38,74 kata**, median **17 kata**, dan persentil ke-75 berada pada **35 kata**, sementara panjang maksimum mencapai **1.359 kata**. Penetapan batas _padding_ sebesar **100 kata** pada model LSTM sudah mencakup mayoritas distribusi dokumen tanpa terbebani _outlier_ teks yang terlalu panjang.
 
 #### Visualisasi 3: Top 15 Kata Paling Sering Muncul per Kelas
 
 ![Top 15 Kata Paling Sering Muncul per Kelas](../reports/figures/03_top_ngrams_comparison.png)
 
 **Insight:**  
-Grafik membandingkan 15 kata tunggal (*unigram*) dengan frekuensi kemunculan tertinggi pada masing-masing kelas. Perbedaan kosakata yang kontras antar kelas menunjukkan bahwa representasi berbasis pembobotan kata (TF-IDF) maupun urutan kata (LSTM) sesuai untuk membedakan kedua kelas.
+Grafik membandingkan 15 kata tunggal (_unigram_) dengan frekuensi kemunculan tertinggi pada masing-masing kelas. Perbedaan kosakata yang kontras antar kelas menunjukkan bahwa representasi berbasis pembobotan kata (TF-IDF) maupun urutan kata (LSTM) sesuai untuk membedakan kedua kelas.
 
 ---
 
@@ -327,23 +327,23 @@ Bagian ini menjelaskan **semua** proses transformasi dan preprocessing data yang
 
 1. **Penggabungan Dataset & Reset ID:** Menggabungkan `hf_dataset.csv` (5.028 data) dan `youtube_comments.csv` (1.000 data) menjadi **6.028 data**, lalu memperbarui urutan kolom `id` dari `1` hingga `6.028` agar tidak terjadi tabrakan nomor indeks.
 2. **Konversi Tipe Data Target:** Mengubah tipe data kolom `label` menjadi tipe bilangan bulat (`int`) bernilai `0` dan `1` agar sesuai dengan format target klasifikasi biner.
-3. **Normalisasi Unicode (`NFKC`):** Menerapkan `unicodedata.normalize("NFKC", str(teks))` untuk mengonversi karakter *stylized Unicode* menjadi huruf alfabet standar.
-4. **Pembersihan Noise & Normalisasi Leetspeak:** Mengubah teks menjadi huruf kecil (*lowercase*), menghapus tautan URL (`http\S+|www\.\S+`) dan `@mention` (`@\w+`), serta menerjemahkan angka penyamaran pada kata campuran huruf-angka (`4`→`a`, `3`→`e`, `1`→`i`, `0`→`o`, `5`→`s`, `7`→`t`) agar kata seperti `g4cor` terbaca sebagai `gacor`.
+3. **Normalisasi Unicode (`NFKC`):** Menerapkan `unicodedata.normalize("NFKC", str(teks))` untuk mengonversi karakter _stylized Unicode_ menjadi huruf alfabet standar.
+4. **Pembersihan Noise & Normalisasi Leetspeak:** Mengubah teks menjadi huruf kecil (_lowercase_), menghapus tautan URL (`http\S+|www\.\S+`) dan `@mention` (`@\w+`), serta menerjemahkan angka penyamaran pada kata campuran huruf-angka (`4`→`a`, `3`→`e`, `1`→`i`, `0`→`o`, `5`→`s`, `7`→`t`) agar kata seperti `g4cor` terbaca sebagai `gacor`.
 5. **Penghapusan Baris Kosong & Deduplikasi:** Menghapus baris yang menjadi kosong setelah pembersihan serta baris duplikat pada kolom `clean_text` (total **491 baris** atau **8,15%** terhapus), sehingga menyisakan **5.537 data unik bersih** (Label `0`: **3.223 data** [58,21%], Label `1`: **2.314 data** [41,79%]).
 
 ### 5.2 Feature Engineering
 
 **Aktivitas:**
 
-1. **Ekstraksi Fitur TF-IDF (Unigram & Bigram):** Untuk model *Multinomial Naive Bayes* dan *Random Forest*, teks bersih diekstraksi menggunakan `TfidfVectorizer(max_features=5000, ngram_range=(1, 2))` sehingga menghasilkan matriks latih berdimensi `(4429, 5000)` yang mampu menangkap bobot kata tunggal sekaligus frasa kunci dua kata. *Vectorizer* disimpan ke `./models/tfidf_vectorizer.joblib`.
-2. **Tokenisasi Sekuens Integer:** Untuk model *Deep Learning* (LSTM), setiap kata dikonversi menjadi indeks bilangan bulat menggunakan Keras `Tokenizer(num_words=10000, oov_token="<OOV>")` dan disimpan ke `./models/lstm_tokenizer.joblib`.
+1. **Ekstraksi Fitur TF-IDF (Unigram & Bigram):** Untuk model _Multinomial Naive Bayes_ dan _Random Forest_, teks bersih diekstraksi menggunakan `TfidfVectorizer(max_features=5000, ngram_range=(1, 2))` sehingga menghasilkan matriks latih berdimensi `(4429, 5000)` yang mampu menangkap bobot kata tunggal sekaligus frasa kunci dua kata. _Vectorizer_ disimpan ke `./models/tfidf_vectorizer.joblib`.
+2. **Tokenisasi Sekuens Integer:** Untuk model _Deep Learning_ (LSTM), setiap kata dikonversi menjadi indeks bilangan bulat menggunakan Keras `Tokenizer(num_words=10000, oov_token="<OOV>")` dan disimpan ke `./models/lstm_tokenizer.joblib`.
 
 ### 5.3 Data Transformation
 
 **Aktivitas:**
 
 1. **Case Folding & Filtering Karakter:** Seluruh teks diseragamkan menjadi huruf kecil, disaring agar hanya menyisakan karakter alfabet (`a-z`) dan spasi (`re.sub(r"[^a-z\s]", " ", teks)`), serta dirapikan spasinya.
-2. **Sequence Padding & Truncating:** Untuk menyamakan dimensi input pada layer *Embedding* LSTM, seluruh urutan token diseragamkan panjangnya menjadi **100 token** (`maxlen=100`, `padding="post"`), sehingga menghasilkan matriks sekuens latih berdimensi `(4429, 100)`. Pemilihan batas 100 token didasarkan pada hasil EDA di mana mayoritas dokumen memiliki panjang di bawah 100 kata.
+2. **Sequence Padding & Truncating:** Untuk menyamakan dimensi input pada layer _Embedding_ LSTM, seluruh urutan token diseragamkan panjangnya menjadi **100 token** (`maxlen=100`, `padding="post"`), sehingga menghasilkan matriks sekuens latih berdimensi `(4429, 100)`. Pemilihan batas 100 token didasarkan pada hasil EDA di mana mayoritas dokumen memiliki panjang di bawah 100 kata.
 
 ### 5.4 Data Splitting
 
@@ -354,20 +354,21 @@ Sebanyak **5.537 data bersih** dibagi menggunakan **Stratified Split** berdasark
 - **Test set:** 10% (**554 sampel** — Label `0`: 323 [58,30%], Label `1`: 231 [41,70%])
 
 **Alasan Pemilihan Strategi Splitting:**  
-Rasio **80 : 10 : 10** dipilih agar porsi 80% (4.429 sampel) memberikan cakupan kosakata yang memadai bagi pelatihan model ML klasik dan LSTM, sementara masing-masing 10% (554 sampel) digunakan secara terpisah untuk validasi (*tuning* dan *EarlyStopping*) serta pengujian akhir (*test set*). Penggunaan *stratified split* berbasis gabungan `platform` dan `label` menjaga proporsi kelas target maupun komposisi asal platform (`Facebook`, `TikTok`, `X`, `YouTube`) tetap merata di setiap subset, dan `random_state=42` menjamin hasil pembagian bersifat *reproducible*. Seluruh proses *fitting* `TfidfVectorizer` dan `Tokenizer` dilakukan **hanya pada training set** untuk mencegah *data leakage*.
+Rasio **80 : 10 : 10** dipilih agar porsi 80% (4.429 sampel) memberikan cakupan kosakata yang memadai bagi pelatihan model ML klasik dan LSTM, sementara masing-masing 10% (554 sampel) digunakan secara terpisah untuk validasi (_tuning_ dan _EarlyStopping_) serta pengujian akhir (_test set_). Penggunaan _stratified split_ berbasis gabungan `platform` dan `label` menjaga proporsi kelas target maupun komposisi asal platform (`Facebook`, `TikTok`, `X`, `YouTube`) tetap merata di setiap subset, dan `random_state=42` menjamin hasil pembagian bersifat _reproducible_. Seluruh proses _fitting_ `TfidfVectorizer` dan `Tokenizer` dilakukan **hanya pada training set** untuk mencegah _data leakage_.
 
 ### 5.5 Data Balancing
 
-Tidak dilakukan teknik *oversampling* sintetis (seperti SMOTE) maupun *undersampling* karena rasio kelas pada data latih sudah relatif seimbang (**58,21% kelas 0** vs **41,79% kelas 1**).
+Tidak dilakukan teknik _oversampling_ sintetis (seperti SMOTE) maupun _undersampling_ karena rasio kelas pada data latih sudah relatif seimbang (**58,21% kelas 0** vs **41,79% kelas 1**).
 
 ### 5.6 Ringkasan Data Preparation
 
-| Langkah | Apa yang Dilakukan | Mengapa Penting | Bagaimana Implementasinya |
-| :--- | :--- | :--- | :--- |
-| **1. Integrasi & Cleaning Teks** | Menggabungkan 2 dataset (`6.028` data), normalisasi `NFKC`, *lowercase*, hapus URL/mention/simbol non-alfabet, dan konversi *leetspeak*. | Menyatukan sumber data dan menyamakan variasi penulisan spam judi online agar dikenali sebagai fitur yang sama. | Menggunakan `pd.concat()`, `unicodedata.normalize("NFKC", ...)`, dan regex (`re`) dalam fungsi `bersihkan_teks()`. |
-| **2. Deduplikasi & Filtering** | Menghapus baris kosong dan duplikat pada `clean_text` (491 baris terhapus, tersisa **5.537 data**). | Mencegah teks kembar bocor ke *validation/test set* yang dapat membuat skor evaluasi bias. | Menggunakan filter `df["clean_text"] != ""` dan `.drop_duplicates(subset=["clean_text"])` pada Pandas. |
-| **3. Stratified Splitting** | Membagi data menjadi **4.429** *train*, **554** *val*, dan **554** *test* berdasarkan `platform` + `label`. | Menjaga proporsi kelas (~58,2% : 41,8%) dan komposisi platform tetap merata di setiap subset. | Menggunakan `train_test_split(..., stratify=df_clean["strat_key"], random_state=42)` dan mengekspornya ke `./data/processed/*.csv`. |
-| **4. TF-IDF & Sequence Padding** | Pembobotan TF-IDF (5.000 fitur, unigram-bigram) dan tokenisasi + *padding* (panjang 100). | Mengubah teks tidak terstruktur menjadi representasi numerik bagi model ML klasik dan LSTM tanpa *data leakage*. | `TfidfVectorizer` dan Keras `Tokenizer` di-*fit* hanya pada `train_df`, di-*transform* ke `val_df` dan `test_df`, lalu disimpan ke `./models/*.joblib`. |
+| Langkah                          | Apa yang Dilakukan                                                                                                                       | Mengapa Penting                                                                                                  | Bagaimana Implementasinya                                                                                                                               |
+| :------------------------------- | :--------------------------------------------------------------------------------------------------------------------------------------- | :--------------------------------------------------------------------------------------------------------------- | :------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| **1. Integrasi & Cleaning Teks** | Menggabungkan 2 dataset (`6.028` data), normalisasi `NFKC`, _lowercase_, hapus URL/mention/simbol non-alfabet, dan konversi _leetspeak_. | Menyatukan sumber data dan menyamakan variasi penulisan spam judi online agar dikenali sebagai fitur yang sama.  | Menggunakan `pd.concat()`, `unicodedata.normalize("NFKC", ...)`, dan regex (`re`) dalam fungsi `bersihkan_teks()`.                                      |
+| **2. Deduplikasi & Filtering**   | Menghapus baris kosong dan duplikat pada `clean_text` (491 baris terhapus, tersisa **5.537 data**).                                      | Mencegah teks kembar bocor ke _validation/test set_ yang dapat membuat skor evaluasi bias.                       | Menggunakan filter `df["clean_text"] != ""` dan `.drop_duplicates(subset=["clean_text"])` pada Pandas.                                                  |
+| **3. Stratified Splitting**      | Membagi data menjadi **4.429** _train_, **554** _val_, dan **554** _test_ berdasarkan `platform` + `label`.                              | Menjaga proporsi kelas (~58,2% : 41,8%) dan komposisi platform tetap merata di setiap subset.                    | Menggunakan `train_test_split(..., stratify=df_clean["strat_key"], random_state=42)` dan mengekspornya ke `./data/processed/*.csv`.                     |
+| **4. TF-IDF & Sequence Padding** | Pembobotan TF-IDF (5.000 fitur, unigram-bigram) dan tokenisasi + _padding_ (panjang 100).                                                | Mengubah teks tidak terstruktur menjadi representasi numerik bagi model ML klasik dan LSTM tanpa _data leakage_. | `TfidfVectorizer` dan Keras `Tokenizer` di-_fit_ hanya pada `train_df`, di-_transform_ ke `val_df` dan `test_df`, lalu disimpan ke `./models/*.joblib`. |
+
 ---
 
 ## 6. MODELING **[M + O]**
@@ -401,7 +402,7 @@ y_val_pred = model_baseline.predict(X_val)
 
 #### 6.1.4 Optimization: Objective, Hyperparameter & Regularisasi **[O]**
 
-**Objective/loss yang dioptimalkan:** Log-likelihood kelas terhadap fitur TF-IDF dengan regularisasi *Laplace Smoothing* (`alpha=1.0`).
+**Objective/loss yang dioptimalkan:** Log-likelihood kelas terhadap fitur TF-IDF dengan regularisasi _Laplace Smoothing_ (`alpha=1.0`).
 **Parameter yang digunakan:**
 
 ```
@@ -425,12 +426,12 @@ Evaluasi awal dilakukan pada **Validation Set (554 sampel)** menggunakan `tfidf_
 | **0 - Bukan Promosi**       |  0,8736   | 0,9876 |  0,9271  |   322   |
 | **1 - Promosi Judi Online** |  0,9789   | 0,8017 |  0,8815  |   232   |
 
-Untuk meningkatkan nilai *Recall* pada kelas promosi yang masih berada di angka `0,8017`, dilakukan pencarian *hyperparameter* menggunakan `GridSearchCV` dengan skema *5-Fold Stratified Cross-Validation* (`scoring="f1"`, waktu *tuning* **0,45 detik**) pada ruang pencarian berikut:
+Untuk meningkatkan nilai _Recall_ pada kelas promosi yang masih berada di angka `0,8017`, dilakukan pencarian _hyperparameter_ menggunakan `GridSearchCV` dengan skema _5-Fold Stratified Cross-Validation_ (`scoring="f1"`, waktu _tuning_ **0,45 detik**) pada ruang pencarian berikut:
 
 - `alpha`: `[0.05, 0.1, 0.25, 0.5, 1.0, 2.0]`
 - `fit_prior`: `[True, False]`
 
-Kombinasi parameter terbaik yang diperoleh adalah **`alpha = 0,05`** dan **`fit_prior = False`** dengan nilai *Best CV F1-Score* sebesar **0,9182**. Berikut perbandingan performa antara model baseline awal dan model hasil *tuning* pada *Validation Set*:
+Kombinasi parameter terbaik yang diperoleh adalah **`alpha = 0,05`** dan **`fit_prior = False`** dengan nilai _Best CV F1-Score_ sebesar **0,9182**. Berikut perbandingan performa antara model baseline awal dan model hasil _tuning_ pada _Validation Set_:
 
 | Model                      | Train F1 | Val Accuracy | Val Precision | Val Recall | Val F1-Score |
 | :------------------------- | :------: | :----------: | :-----------: | :--------: | :----------: |
@@ -438,7 +439,7 @@ Kombinasi parameter terbaik yang diperoleh adalah **`alpha = 0,05`** dan **`fit_
 | **Multinomial NB (Tuned)** |  0,9496  |  **0,9296**  |    0,9707     | **0,8578** |  **0,9108**  |
 
 **Analisis Perubahan:**  
-Penyesuaian parameter `alpha` menjadi `0,05` (memperhalus dampak *smoothing* pada kata kunci yang jarang muncul) serta `fit_prior = False` berhasil meningkatkan **Val Recall** sebesar **+0,0561** (dari `0,8017` menjadi `0,8578`) dan **Val F1-Score** sebesar **+0,0293** (dari `0,8815` menjadi `0,9108`). Meskipun **Val Precision** mengalami sedikit penurunan sebesar `-0,0082`, nilainya tetap sangat tinggi di `0,9707` sehingga model *tuned* jauh lebih efektif dalam menjaring komentar promosi judi online tanpa mengorbankan ketepatan prediksi.
+Penyesuaian parameter `alpha` menjadi `0,05` (memperhalus dampak _smoothing_ pada kata kunci yang jarang muncul) serta `fit_prior = False` berhasil meningkatkan **Val Recall** sebesar **+0,0561** (dari `0,8017` menjadi `0,8578`) dan **Val F1-Score** sebesar **+0,0293** (dari `0,8815` menjadi `0,9108`). Meskipun **Val Precision** mengalami sedikit penurunan sebesar `-0,0082`, nilainya tetap sangat tinggi di `0,9707` sehingga model _tuned_ jauh lebih efektif dalam menjaring komentar promosi judi online tanpa mengorbankan ketepatan prediksi.
 
 ---
 
@@ -531,17 +532,17 @@ model_advanced.fit(X_train, y_train)
 - **Best CV F1-Score:** `0,9302`
 - **Skor validasi sebelum vs sesudah tuning:** Val F1-Score meningkat sebesar **+0,0028** (dari `0,9217` menjadi `0,9245`), Val Accuracy meningkat **+0,0018** (`0,9386` menjadi `0,9404`), dan Val Recall meningkat **+0,0086** (`0,8621` menjadi `0,8707`).
 
-
 #### 6.2.5 Kontrol Overfitting **[O]**
-Pada parameter awal (`max_depth=None`, `min_samples_split=2`, `min_samples_leaf=1`), setiap pohon keputusan dalam Random Forest tumbuh bebas hingga daun murni sehingga skor *Training F1* mencapai `0,9957` dengan *generalization gap* sebesar `0,0740`. Untuk menekan risiko *overfitting* pada matriks TF-IDF berdimensi tinggi, diterapkan mekanisme regulasi selama proses *tuning*:
 
-- **Pembatasan pemecahan node (`min_samples_split` & `min_samples_leaf`):** Pengaturan optimal `min_samples_split=5` mensyaratkan minimal 5 sampel sebelum sebuah node dipecah, sehingga pohon tidak mudah membentuk cabang spesifik hanya untuk menghafal *noise* pada 1–2 komentar latih.
+Pada parameter awal (`max_depth=None`, `min_samples_split=2`, `min_samples_leaf=1`), setiap pohon keputusan dalam Random Forest tumbuh bebas hingga daun murni sehingga skor _Training F1_ mencapai `0,9957` dengan _generalization gap_ sebesar `0,0740`. Untuk menekan risiko _overfitting_ pada matriks TF-IDF berdimensi tinggi, diterapkan mekanisme regulasi selama proses _tuning_:
+
+- **Pembatasan pemecahan node (`min_samples_split` & `min_samples_leaf`):** Pengaturan optimal `min_samples_split=5` mensyaratkan minimal 5 sampel sebelum sebuah node dipecah, sehingga pohon tidak mudah membentuk cabang spesifik hanya untuk menghafal _noise_ pada 1–2 komentar latih.
 - **Pengujian kedalaman pohon (`max_depth`):** Ruang pencarian menguji batasan kedalaman (`60` dan `100`) terhadap `None`; hasil terbaik tetap memanfaatkan `max_depth=None` yang telah dikendalikan secara efektif oleh `min_samples_split=5`.
-- **Penyeimbangan bobot kelas (`class_weight='balanced'`):** Memberikan bobot penalti kesalahan yang proporsional terhadap kelas promosi sebagai kelas minoritas sehingga model lebih peka menangkap konten promosi (*Recall* naik) sekaligus menurunkan *Train–Val F1 gap* dari `0,0740` menjadi `0,0698`.
+- **Penyeimbangan bobot kelas (`class_weight='balanced'`):** Memberikan bobot penalti kesalahan yang proporsional terhadap kelas promosi sebagai kelas minoritas sehingga model lebih peka menangkap konten promosi (_Recall_ naik) sekaligus menurunkan _Train–Val F1 gap_ dari `0,0740` menjadi `0,0698`.
 
 #### 6.2.6 Hasil Model **[O → P]**
 
-Perbandingan performa Random Forest sebelum dan sesudah *hyperparameter tuning* pada **Validation Set (554 sampel)**:
+Perbandingan performa Random Forest sebelum dan sesudah _hyperparameter tuning_ pada **Validation Set (554 sampel)**:
 
 | Model                     | Train F1 | Val Accuracy | Val Precision | Val Recall | Val F1-Score | Gap (Train–Val F1) |
 | :------------------------ | :------: | :----------: | :-----------: | :--------: | :----------: | :----------------: |
@@ -555,7 +556,7 @@ Perbandingan performa Random Forest sebelum dan sesudah *hyperparameter tuning* 
 | **0 - Bukan Promosi**       |  0,9140   | 0,9907 |  0,9508  |   322   |
 | **1 - Promosi Judi Online** |  0,9854   | 0,8707 |  0,9245  |   232   |
 
-Hasil *tuning* berhasil meningkatkan performa generalisasi model pada *validation set* sekaligus memperkecil *generalization gap* sebesar `0,0042` dibanding konfigurasi awal. Peningkatan terlihat pada *Recall* kelas promosi (`0,8621` $\rightarrow$ `0,8707`) dengan penurunan *Precision* yang sangat kecil (`-0,0047`), sehingga lebih banyak komentar promosi judi online dapat terdeteksi tanpa menurunkan keandalan prediksi.
+Hasil _tuning_ berhasil meningkatkan performa generalisasi model pada _validation set_ sekaligus memperkecil _generalization gap_ sebesar `0,0042` dibanding konfigurasi awal. Peningkatan terlihat pada _Recall_ kelas promosi (`0,8621` $\rightarrow$ `0,8707`) dengan penurunan _Precision_ yang sangat kecil (`-0,0047`), sehingga lebih banyak komentar promosi judi online dapat terdeteksi tanpa menurunkan keandalan prediksi.
 
 ### 6.3 Model 3 — Deep Learning Model (WAJIB)
 
@@ -564,6 +565,7 @@ Hasil *tuning* berhasil meningkatkan performa generalisasi model pada *validatio
 **Nama Model:** Long Short-Term Memory (LSTM)
 
 **Jenis Deep Learning:**
+
 - [ ] Multilayer Perceptron (MLP) - untuk tabular
 - [ ] Convolutional Neural Network (CNN) - untuk image
 - [x] Recurrent Neural Network (LSTM/GRU) - untuk sequential/text
@@ -573,22 +575,22 @@ Hasil *tuning* berhasil meningkatkan performa generalisasi model pada *validatio
 - [ ] Neural Collaborative Filtering - untuk recommender
 
 **Alasan Pemilihan:**  
-LSTM dipilih karena data pada proyek ini berupa teks media sosial dan komentar YouTube berbahasa Indonesia yang maknanya sangat bergantung pada **urutan kata dan konteks kalimat**. Berbeda dengan Multinomial Naive Bayes dan Random Forest (berbasis TF-IDF) yang hanya melihat kemunculan kata secara terpisah, LSTM membaca kalimat secara berurutan dari awal hingga akhir sehingga lebih baik dalam membedakan konteks kalimat—misalnya antara imbauan *"stop judi online"* dengan ajakan promosi *"daftar slot gacor hari ini"*.
+LSTM dipilih karena data pada proyek ini berupa teks media sosial dan komentar YouTube berbahasa Indonesia yang maknanya sangat bergantung pada **urutan kata dan konteks kalimat**. Berbeda dengan Multinomial Naive Bayes dan Random Forest (berbasis TF-IDF) yang hanya melihat kemunculan kata secara terpisah, LSTM membaca kalimat secara berurutan dari awal hingga akhir sehingga lebih baik dalam membedakan konteks kalimat—misalnya antara imbauan _"stop judi online"_ dengan ajakan promosi _"daftar slot gacor hari ini"_.
 
 #### 6.3.2 Arsitektur Model, Hypothesis Space & Inductive Bias **[M]**
 
-- **Inductive bias arsitektur:** LSTM memiliki asumsi **ketergantungan berurutan (*sequential dependency*)**. Artinya, model menganggap urutan kemunculan kata menentukan makna kalimat, lalu menyimpan informasi penting dari kata-kata sebelumnya melalui memori internal (*cell state*) sambil mengabaikan informasi yang tidak relevan.
-- **Hypothesis space:** Ruang fungsi non-linear yang mampu dipelajari oleh susunan layer (`Embedding` $\rightarrow$ `LSTM` $\rightarrow$ `Dense` $\rightarrow$ `Dropout` $\rightarrow$ `Output`) dengan kapasitas total **675.137 parameter** yang seluruhnya dapat dilatih (*trainable*).
+- **Inductive bias arsitektur:** LSTM memiliki asumsi **ketergantungan berurutan (_sequential dependency_)**. Artinya, model menganggap urutan kemunculan kata menentukan makna kalimat, lalu menyimpan informasi penting dari kata-kata sebelumnya melalui memori internal (_cell state_) sambil mengabaikan informasi yang tidak relevan.
+- **Hypothesis space:** Ruang fungsi non-linear yang mampu dipelajari oleh susunan layer (`Embedding` $\rightarrow$ `LSTM` $\rightarrow$ `Dense` $\rightarrow$ `Dropout` $\rightarrow$ `Output`) dengan kapasitas total **675.137 parameter** yang seluruhnya dapat dilatih (_trainable_).
 
 **Deskripsi Layer:**
 
-| No | Layer (Tipe) | Output Shape | Jumlah Parameter | Fungsi Singkat |
-| :---: | :--- | :--- | :---: | :--- |
-| 1 | `embedding` (`Embedding`) | `(None, 100, 64)` | 640.000 | Mengubah setiap ID kata (dari 10.000 kosakata) menjadi vektor angka berdimensi 64 agar kemiripan makna kata bisa dipelajari (`mask_zero=True`) |
-| 2 | `lstm` (`LSTM`) | `(None, 64)` | 33.024 | Membaca urutan 100 kata menggunakan 64 unit memori untuk menangkap konteks kalimat (`dropout=0.2`) |
-| 3 | `dense` (`Dense`) | `(None, 32)` | 2.080 | Lapisan tersembunyi (*hidden layer*) dengan aktivasi `ReLU` untuk merangkum pola fitur sebelum klasifikasi |
-| 4 | `dropout` (`Dropout`) | `(None, 32)` | 0 | Mematikan 30% neuron secara acak saat latihan agar model tidak sekadar menghafal data latih (*overfitting*) |
-| 5 | `dense_1` (`Dense`) | `(None, 1)` | 33 | Lapisan keluaran dengan aktivasi `sigmoid` yang menghasilkan probabilitas `0`–`1` (bukan promosi vs promosi judi) |
+| No  | Layer (Tipe)              | Output Shape      | Jumlah Parameter | Fungsi Singkat                                                                                                                                 |
+| :-: | :------------------------ | :---------------- | :--------------: | :--------------------------------------------------------------------------------------------------------------------------------------------- |
+|  1  | `embedding` (`Embedding`) | `(None, 100, 64)` |     640.000      | Mengubah setiap ID kata (dari 10.000 kosakata) menjadi vektor angka berdimensi 64 agar kemiripan makna kata bisa dipelajari (`mask_zero=True`) |
+|  2  | `lstm` (`LSTM`)           | `(None, 64)`      |      33.024      | Membaca urutan 100 kata menggunakan 64 unit memori untuk menangkap konteks kalimat (`dropout=0.2`)                                             |
+|  3  | `dense` (`Dense`)         | `(None, 32)`      |      2.080       | Lapisan tersembunyi (_hidden layer_) dengan aktivasi `ReLU` untuk merangkum pola fitur sebelum klasifikasi                                     |
+|  4  | `dropout` (`Dropout`)     | `(None, 32)`      |        0         | Mematikan 30% neuron secara acak saat latihan agar model tidak sekadar menghafal data latih (_overfitting_)                                    |
+|  5  | `dense_1` (`Dense`)       | `(None, 1)`       |        33        | Lapisan keluaran dengan aktivasi `sigmoid` yang menghasilkan probabilitas `0`–`1` (bukan promosi vs promosi judi)                              |
 
 - **Total parameters:** `675.137` (2,58 MB)
 - **Trainable parameters:** `675.137` (2,58 MB)
@@ -596,12 +598,13 @@ LSTM dipilih karena data pada proyek ini berupa teks media sosial dan komentar Y
 
 #### 6.3.3 Input & Preprocessing Khusus **[M]**
 
-**Input shape:** `(4429, 100)` untuk *training set* dan `(554, 100)` untuk *validation set*.
+**Input shape:** `(4429, 100)` untuk _training set_ dan `(554, 100)` untuk _validation set_.
 
 **Preprocessing khusus untuk Deep Learning:**
-- **Tokenisasi Sekuens Integer:** Teks bersih diubah menjadi deretan ID kata menggunakan `lstm_tokenizer.joblib` (`num_words=10000`, `oov_token="<OOV>"`) yang sudah di-*fit* hanya pada data latih untuk mencegah kebocoran data (*data leakage*).
+
+- **Tokenisasi Sekuens Integer:** Teks bersih diubah menjadi deretan ID kata menggunakan `lstm_tokenizer.joblib` (`num_words=10000`, `oov_token="<OOV>"`) yang sudah di-_fit_ hanya pada data latih untuk mencegah kebocoran data (_data leakage_).
 - **Sequence Padding & Truncating:** Panjang seluruh kalimat diseragamkan menjadi **100 token** (`maxlen=100`, `padding="post"`, `truncating="post"`). Kalimat yang kurang dari 100 kata diisi angka `0` di bagian belakang, sedangkan kalimat yang terlalu panjang dipotong.
-- **Zero Masking (`mask_zero=True`):** Diaktifkan pada layer *Embedding* agar angka `0` pengisi kosong di belakang kalimat pendek diabaikan saat diproses oleh LSTM.
+- **Zero Masking (`mask_zero=True`):** Diaktifkan pada layer _Embedding_ agar angka `0` pengisi kosong di belakang kalimat pendek diabaikan saat diproses oleh LSTM.
 - **Tanpa Augmentasi Teks:** Tidak dilakukan augmentasi buatan agar variasi bahasa gaul dan istilah lokal pada komentar media sosial Indonesia tetap sesuai kondisi aslinya.
 
 #### 6.3.4 Optimization: Konfigurasi Training **[O]**
@@ -620,14 +623,31 @@ LSTM dipilih karena data pada proyek ini berupa teks media sosial dan komentar Y
 - Regularisasi     : Dropout 0,2 pada layer LSTM dan Dropout 0,3 setelah layer Dense
 ```
 
-**Eksperimen Optimasi (Perbandingan Konfigurasi):**
+**Training Configuration (Model Final):**
 
-| Eksperimen | Learning Rate | Batch Size | Regularisasi | Val Loss | Val Metric |
-| :--- | :---: | :---: | :--- | :---: | :--- |
-| **Exp-1** *(Sanity Check, EarlyStopping)* | `1e-3` | `32` | `Dropout(0.2, 0.3)` | `0,1392` *(terbaik di Epoch 2)* | Acc: `0,9531`, Prec: `0,9640`, Rec: `0,9224`, F1: `0,9427`, AUC: `0,9869` |
-| **Exp-2** *(Optimasi Minggu 5)* | *(Akan diisi di Minggu 5)* | *(Akan diisi)* | *(Akan diisi)* | *(Akan diisi)* | *(Akan diisi)* |
+```text
+- Optimizer        : Adam
+- Learning rate    : 1e-3 (0,001) dengan ReduceLROnPlateau (factor=0,5, patience=2, min_lr=1e-5)
+- Loss function    : binary_crossentropy
+- Metrics          : accuracy, auc (dilengkapi evaluasi Precision, Recall, dan F1-Score)
+- Batch size       : 32
+- Epochs           : 12 epoch
+- Validation data  : Validation set terpisah (val.csv, 554 sampel); test set belum dipakai
+- Callbacks        : ModelCheckpoint (monitor="val_loss", save_best_only=True) dan ReduceLROnPlateau
+- Regularisasi     : Dropout 0,3 pada layer LSTM dan Dropout 0,4 setelah layer Dense
+```
 
-> **Catatan Hasil Training Awal:** Pada *sanity check* dengan batas maksimal 15 epoch (waktu latih `15,61 detik` di GPU T4 Google Colab), *training loss* turun tajam dari `0,3817` menjadi `0,0130` tanpa error. Model mencapai titik terbaik di **Epoch 2** (`val_loss = 0,1392`, `val_accuracy = 0,9531`, `val_auc = 0,9869`), lalu mulai menunjukkan tanda *overfitting* pada Epoch 3–5 sehingga `EarlyStopping` menghentikan proses secara otomatis di Epoch 5 dan mengembalikan bobot terbaik dari Epoch 2.
+| Eksperimen                              |    Learning Rate     | Batch Size | Regularisasi        | Val Loss _(Best Epoch)_ | Val Metric                                                                | Waktu Latih |
+| :-------------------------------------- | :------------------: | :--------: | :------------------ | :---------------------: | :------------------------------------------------------------------------ | :---------: |
+| **Exp-1_Baseline** _(EarlyStopping)_    |        `1e-3`        |    `32`    | `Dropout(0.2, 0.3)` |  `0,1392` _(Epoch 2)_   | Acc: `0,9531`, Prec: `0,9640`, Rec: `0,9224`, F1: `0,9427`, AUC: `0,9869` |  `18,80 s`  |
+| **Exp-2_LR5e-4_Reg** _(EarlyStopping)_  |        `5e-4`        |    `32`    | `Dropout(0.3, 0.4)` |  `0,1560` _(Epoch 3)_   | Acc: `0,9495`, Prec: `0,9904`, Rec: `0,8879`, F1: `0,9364`, AUC: `0,9828` |  `12,78 s`  |
+| **Exp-3_LR3e-4_B64** _(EarlyStopping)_  |        `3e-4`        |    `64`    | `Dropout(0.3, 0.5)` |  `0,2357` _(Epoch 9)_   | Acc: `0,9422`, Prec: `0,9587`, Rec: `0,9009`, F1: `0,9289`, AUC: `0,9731` |  `13,85 s`  |
+| **Final Model** (`lstm_gambling_final`) | `1e-3` _(+ReduceLR)_ |    `32`    | `Dropout(0.3, 0.4)` |  `0,1455` _(Epoch 2)_   | Acc: `0,9567`, Prec: `0,9643`, Rec: `0,9310`, F1: `0,9474`, AUC: `0,9838` |  `25,43 s`  |
+
+> **Catatan Hasil Training Awal:** Pada _sanity check_ dengan batas maksimal 15 epoch (waktu latih `15,61 detik` di GPU T4 Google Colab), _training loss_ turun tajam dari `0,3817` menjadi `0,0130` tanpa error. Model mencapai titik terbaik di **Epoch 2** (`val_loss = 0,1392`, `val_accuracy = 0,9531`, `val_auc = 0,9869`), lalu mulai menunjukkan tanda _overfitting_ pada Epoch 3–5 sehingga `EarlyStopping` menghentikan proses secara otomatis di Epoch 5 dan mengembalikan bobot terbaik dari Epoch 2.
+
+> **Alasan Pemilihan Konfigurasi Final:**  
+> Berdasarkan perbandingan 3 eksperimen, **Exp-1 (`LR=1e-3, Batch=32`)** memberikan konvergensi tercepat dengan `Val Loss` terendah (`0,1392`) serta `Val F1` (`0,9427`) dan `Val AUC` (`0,9869`) tertinggi. Penurunan _learning rate_ pada Exp-2 (`5e-4`) memang meningkatkan _Precision_ (`0,9904`), tetapi menurunkan _Recall_ ke `0,8879`. Sementara kombinasi _learning rate_ kecil dan _batch size_ besar pada Exp-3 (`3e-4, 64`) memperlambat konvergensi dan menurunkan performa keseluruhan. Oleh karena itu, model final menggunakan **LR `1e-3` dan Batch Size `32`**, dengan peningkatan regularisasi **`Dropout(0.3, 0.4)`** untuk menekan _overfitting_, serta dilatih selama **12 epoch** menggunakan `ModelCheckpoint` dan `ReduceLROnPlateau` untuk menyimpan bobot terbaik.
 
 #### 6.3.5 Implementasi (Ringkas) **[M + O]**
 
@@ -640,35 +660,43 @@ from tensorflow.keras import layers, callbacks
 
 tf.keras.utils.set_random_seed(42)
 
-model_dl = keras.Sequential([
+final_model = keras.Sequential([
     keras.Input(shape=(100,)),
     layers.Embedding(input_dim=10000, output_dim=64, mask_zero=True),
-    layers.LSTM(64, dropout=0.2),
+    layers.LSTM(64, dropout=0.3),
     layers.Dense(32, activation="relu"),
-    layers.Dropout(0.3),
+    layers.Dropout(0.4),
     layers.Dense(1, activation="sigmoid")
-], name="lstm_gambling_classifier")
+], name="lstm_gambling_final")
 
-model_dl.compile(
+final_model.compile(
     optimizer=keras.optimizers.Adam(learning_rate=1e-3),
     loss="binary_crossentropy",
     metrics=["accuracy", keras.metrics.AUC(name="auc")]
 )
 
-early_stopping = callbacks.EarlyStopping(
+checkpoint_cb = callbacks.ModelCheckpoint(
+    filepath="./models/model_lstm_final.keras",
     monitor="val_loss",
-    patience=3,
-    restore_best_weights=True,
+    save_best_only=True,
+    mode="min",
     verbose=1
 )
 
-# Training awal dengan EarlyStopping (berhenti otomatis di Epoch 5, bobot terbaik Epoch 2)
-history = model_dl.fit(
+reduce_lr_cb = callbacks.ReduceLROnPlateau(
+    monitor="val_loss",
+    factor=0.5,
+    patience=2,
+    min_lr=1e-5,
+    verbose=1
+)
+
+final_history = final_model.fit(
     X_train_seq, y_train,
     validation_data=(X_val_seq, y_val),
-    epochs=15,
+    epochs=12,
     batch_size=32,
-    callbacks=[early_stopping],
+    callbacks=[checkpoint_cb, reduce_lr_cb],
     verbose=1
 )
 ```
@@ -676,14 +704,14 @@ history = model_dl.fit(
 #### 6.3.6 Training Process & Diagnosis Optimasi **[O]**
 
 **Training Time:**  
-[Sebutkan waktu training total, misal: 15 menit]
+`25,43 detik` untuk model final selama 12 epoch (total waktu 3 eksperimen awal adalah `45,43 detik`).
 
 **Computational Resource:**  
-[CPU / GPU, platform: Local / Google Colab / Kaggle]
+GPU Tesla T4 pada platform Google Colab.
 
 **Training History Visualization:**
 
-[Insert plot loss dan accuracy/metric per epoch]
+![Training dan Validation Loss serta Accuracy per Epoch](.././models/lstm_training_plots.png)
 
 **Contoh visualisasi yang WAJIB:**
 
@@ -692,15 +720,32 @@ history = model_dl.fit(
 
 **Analisis Training:**
 
-- Apakah model mengalami overfitting? [Ya/Tidak, jelaskan]
-- Apakah model sudah converge? [Ya/Tidak, jelaskan]
-- Apakah perlu lebih banyak epoch? [Ya/Tidak, jelaskan]
-- Apakah learning rate sesuai (loss stabil/osilasi/lambat)? [Jelaskan]
+- Apakah model mengalami overfitting? **Ya.** Model mulai mengalami _overfitting_ sejak Epoch 3. Hal ini terlihat dari `train_loss` yang terus menurun drastis hingga `0,0066` (akurasi latih `99,82%`) pada Epoch 12, sedangkan `val_loss` justru terus meningkat dari titik terendahnya `0,1455` (Epoch 2) menjadi `0,2730` (Epoch 12). Meski demikian, penggunaan `ModelCheckpoint(save_best_only=True)` berhasil menyimpan bobot terbaik dari Epoch 2 sehingga evaluasi akhir tetap optimal (`Accuracy: 95,67%`, `F1-Score: 94,74%`).
+- Apakah model sudah converge? **Ya.** Model sudah mencapai konvergensi sangat cepat pada **Epoch 2** dengan `val_loss = 0,1455`, `val_accuracy = 0,9567`, dan `val_auc = 0,9838`.
+- Apakah perlu lebih banyak epoch? **Tidak.** Menambah jumlah epoch di atas 12 tidak diperlukan karena titik optimal sudah tercapai pada Epoch 2; penambahan epoch hanya akan membuat model semakin menghafal data latih (_overfit_).
+- Apakah learning rate sesuai (loss stabil/osilasi/lambat)? **Ya, sudah sesuai.** _Learning rate_ awal `1e-3` pada optimizer Adam mampu menurunkan _loss_ secara cepat dan stabil menuju titik optimal tanpa osilasi ekstrem. Penurunan _learning rate_ otomatis oleh `ReduceLROnPlateau` mulai Epoch 4 (`5e-4` hingga `3.125e-5`) tidak lagi menurunkan `val_loss` karena model sudah terlanjur _overfit_ pada data latih.
 
 #### 6.3.7 Model Summary
 
-```
-[Paste model.summary() output atau rangkuman arsitektur]
+```text
+Model: "lstm_gambling_final"
+┏━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━━┓
+┃ Layer (type)                    ┃ Output Shape           ┃       Param # ┃
+┡━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━╇━━━━━━━━━━━━━━━━━━━━━━━━╇━━━━━━━━━━━━━━━┩
+│ embedding_4 (Embedding)         │ (None, 100, 64)        │       640,000 │
+├─────────────────────────────────┼────────────────────────┼───────────────┤
+│ lstm_4 (LSTM)                   │ (None, 64)             │        33,024 │
+├─────────────────────────────────┼────────────────────────┼───────────────┤
+│ dense_8 (Dense)                 │ (None, 32)             │         2,080 │
+├─────────────────────────────────┼────────────────────────┼───────────────┤
+│ dropout_4 (Dropout)             │ (None, 32)             │             0 │
+├─────────────────────────────────┼────────────────────────┼───────────────┤
+│ dense_9 (Dense)                 │ (None, 1)              │            33 │
+└─────────────────────────────────┴────────────────────────┴───────────────┘
+ Total params: 2,025,413 (7.73 MB)
+ Trainable params: 675,137 (2.58 MB)
+ Non-trainable params: 0 (0.00 B)
+ Optimizer params: 1,350,276 (5.15 MB)
 ```
 
 ---
