@@ -890,46 +890,45 @@ Berdasarkan hasil evaluasi selama eksperimen, berikut adalah ringkasan iterasi p
 ### 8.1 Kesimpulan Utama
 
 **Model Terbaik:**  
-[Sebutkan model terbaik berdasarkan evaluasi ? Model Deep Learning (LSTM) (lstm_gambling_final) merupakan model terbaik pada eksperimen ini, dengan capaian Accuracy 0,9567 (95,67%), Precision 0,9643, Recall 0,9310, F1-Score 0,9474, dan ROC-AUC 0,9838 (catatan: pastikan kembali apakah evaluasi akhir pada laporanmu menggunakan validation set 554 sampel atau test set, serta bandingkan langsung dengan metrik Model 1 dan Model 2]
+Berdasarkan hasil evaluasi pada *test set* (554 sampel), model **Random Forest (Tuned)** merupakan model terbaik secara keseluruhan dengan capaian **Accuracy 0,9531 (95,31%)**, **Precision 0,9724**, **Recall 0,9134**, **F1-Score 0,9420**, dan **ROC-AUC 0,9903**. Performa ini mengungguli **LSTM (Final)** (F1-Score 0,9287) dan **Multinomial Naive Bayes (Tuned)** (F1-Score 0,9268), meskipun **LSTM (Final)** tetap mencatatkan nilai **Recall** tertinggi (**0,9307**) dalam menjaring konten promosi judi online.
 
 **Alasan:**  
-[Jelaskan mengapa model tersebut lebih unggul ? Arsitektur berbasis sequence dan LSTM mampu menangkap urutan kata serta konteks semantik pada teks pendek/media sosial yang sering menggunakan variasi ejaan, singkatan, maupun frasa promosi terselubung—sesuatu yang lebih sulit ditangkap oleh representasi bag-of-words / TF-IDF statis secara murni menunjukkan kemampuan pemisahan kelas yang sangat kuat antara teks promosi judi online dan non-promosi, dengan keseimbangan precision dan recall yang tinggi (F1-Score = 0,9474).]
+Pendekatan *ensemble* berbasis pohon keputusan pada **Random Forest** yang dipadukan dengan fitur **TF-IDF (unigram dan bigram)** terbukti sangat efektif menangkap kombinasi kata kunci dan frasa spesifik yang khas pada teks promosi judi online. Selain itu, Random Forest memiliki kemampuan generalisasi yang lebih stabil pada *test set* dengan *inference time* yang jauh lebih cepat (**0,0946 detik**) dibandingkan LSTM (**1,3700 detik**), serta mampu menjaga keseimbangan *precision* dan *recall* terbaik (F1-Score = 0,9420) dengan tingkat pemisahan kelas yang sangat tinggi (ROC-AUC = 0,9903).
 
 **Pencapaian Goals:**  
-[Apakah goals di Section 3.3 tercapai? Jelaskan Target utama proyek untuk membuat model pendeteksi teks promosi judi online yang akurat dan alur kerjanya jelas direproduksi secara garis besar sudah tercapai. Seluruh tahapan mulai dari penyiapan data, pengolahan teks/tokenisasi, pelatihan model, hingga pencatatan hasil evaluasi sudah berjalan sesuai rencana.Sebagian besar target pada Section 3.3 telah tercapai,yaitu: (1) mengolah dataset promosi judi online menjadi data siap pakai; (2) membangun ketiga model klasifikasi (Naive Bayes, Random Forest, dan LSTM); (4–5) membandingkan performa ketiganya serta menetapkan LSTM sebagai model terbaik berdasarkan nilai F1-Score (0,9474) (didukung Accuracy 0,9567, Precision 0,9643, Recall 0,9310, dan ROC-AUC 0,9838); dan (6) menyediakan model klasifikasi teks untuk membantu identifikasi konten promosi judi online.]
-
-### 8.2 Key Insights
+Seluruh target proyek pada Section 3.3 telah tercapai. Dataset multi-platform (media sosial dan komentar YouTube) berhasil dibersihkan dan diproses tanpa *data leakage*, ketiga model klasifikasi (Multinomial Naive Bayes, Random Forest, dan LSTM) telah dibangun dan dievaluasi secara komparatif, serta model terbaik (**Random Forest Tuned**) berhasil melampaui target awal F1-Score di atas 0,85 (mencapai **0,9420**). Model ini siap digunakan untuk mendukung identifikasi konten promosi judi online secara otomatis sejalan dengan tujuan SDG 3 (Target 3.4).
 
 **Insight dari Data:**
 
-- [Insight 1]
-- [Insight 2]
-- [Insight 3]
+- **Tingginya Variasi Penulisan dan *Noise*:** Teks promosi judi online di media sosial dan komentar YouTube banyak mengandung *noise* seperti tautan (`2.423` kemunculan), *mention* (`526` kemunculan), karakter *stylized Unicode*, serta penyamaran huruf-angka (*leetspeak* seperti `g4cor`), sehingga normalisasi `NFKC` dan pembersihan berbasis *regex* sangat krusial sebelum pemodelan.
+- **Distribusi Panjang Teks yang *Right-Skewed*:** Mayoritas teks berukuran pendek dengan median **17 kata** dan persentil ke-75 sebesar **35 kata**, meskipun terdapat *outlier* hingga **1.359 kata**; hal ini membuat pembatasan panjang sekuens (*padding*) pada **100 kata** sudah sangat memadai tanpa membebani komputasi.
+- **Kebutuhan *Stratified Split* Berbasis Platform:** Meskipun proporsi kelas target secara keseluruhan relatif seimbang (**58,21%** bukan promosi vs **41,79%** promosi), distribusi label di tiap platform (X, TikTok, Facebook, dan YouTube) berbeda-beda sehingga pembagian data (*train/val/test*) wajib menggunakan stratifikasi gabungan `platform` dan `label` serta deduplikasi agar bebas dari *data leakage*.
 
 **Insight dari Modeling:**
 
-- [Insight 1]
-- [Insight 2]
+- **Keunggulan TF-IDF + *Ensemble* pada Dataset Menengah:** **Random Forest (Tuned)** dengan fitur TF-IDF (*unigram* dan *bigram*) memberikan performa terbaik secara keseluruhan pada *test set* (**Accuracy 0,9531**, **F1-Score 0,9420**, **ROC-AUC 0,9903**) serta waktu inferensi yang jauh lebih cepat (**0,0946 detik**) dibandingkan LSTM (**1,3700 detik**), karena kata kunci dan frasa spesifik promosi judi online sudah cukup kuat menjadi pembeda.
+- **Kekuatan *Recall* vs Risiko *Overfitting* pada LSTM:** **LSTM (Final)** mampu menangkap konteks urutan kata sehingga meraih **Recall tertinggi (0,9307)** pada *test set* (paling sedikit meloloskan konten promosi), namun model ini cepat mengalami *overfitting* setelah **Epoch 2** pada ukuran data latih yang terbatas (`4.429` sampel), sehingga penggunaan `ModelCheckpoint` sangat penting untuk mengunci bobot terbaik.
 
 ### 8.3 Ringkasan per Tahap Lifecycle
 
 | Tahap                      | Keputusan Kunci | Pelajaran |
 | -------------------------- | --------------- | --------- |
-| **L** – Learning Problem   | [ ... ]         | [ ... ]   |
-| **M** – Model Design       | [ ... ]         | [ ... ]   |
-| **O** – Optimization       | [ ... ]         | [ ... ]   |
-| **P** – Predict & Evaluate | [ ... ]         | [ ... ]   |
+| **L** – Learning Problem   | Merumuskan masalah sebagai *Binary Classification* teks promosi judi online (`0` vs `1`) yang selaras dengan SDG 3 (Target 3.4); menggabungkan dataset Hugging Face dan hasil *crawling* YouTube (`6.028` $\rightarrow$ `5.537` data bersih); menerapkan normalisasi `NFKC`, konversi *leetspeak*, deduplikasi, serta *stratified split* (80:10:10) berbasis `platform` + `label`. | Pembersihan *noise* khas media sosial (tautan, *mention*, *leetspeak*) dan deduplikasi sebelum *splitting* sangat krusial untuk mencegah *data leakage* serta menjaga proporsi tiap platform tetap merata di semua subset. |
+| **M** – Model Design       | Merancang tiga model dengan *inductive bias* berbeda: **Multinomial Naive Bayes** (*baseline* probabilistik TF-IDF), **Random Forest** (*ensemble* non-linear TF-IDF unigram-bigram), dan **LSTM** (*deep learning* sekuensial dengan *Embedding*, `mask_zero=True`, dan `maxlen=100`). | Representasi TF-IDF yang dipadukan dengan *ensemble* pohon keputusan sangat efektif menangkap kombinasi kata kunci/frasa spesifik promosi judi, sedangkan arsitektur sekuensial LSTM lebih unggul dalam membaca urutan dan konteks kalimat. |
+| **O** – Optimization       | Melakukan *tuning* `GridSearchCV` pada Naive Bayes (`alpha=0,05`, `fit_prior=False`), `RandomizedSearchCV` pada Random Forest (`min_samples_split=5`, `class_weight='balanced'`), serta 3 eksperimen pada LSTM hingga menetapkan model final (`Adam`, `lr=1e-3`, `batch_size=32`, `Dropout(0.3, 0.4)`, 12 *epoch*) dengan `ModelCheckpoint` dan `ReduceLROnPlateau`. | Pada data latih berukuran menengah (`4.429` sampel), model LSTM cepat mencapai konvergensi (Epoch 2) namun rentan *overfitting* pada *epoch* berikutnya, sehingga penggunaan `ModelCheckpoint` dan regularisasi (*dropout*) sangat penting untuk mengunci bobot terbaik. |
+| **P** – Predict & Evaluate | Mengevaluasi ketiga model pada *test set* (`554` sampel) dengan **F1-Score** sebagai metrik utama (didukung Accuracy, Precision, Recall, ROC-AUC, dan Confusion Matrix), serta melakukan *error analysis* pada contoh prediksi salah. | **Random Forest (Tuned)** terbukti menjadi model terbaik secara keseluruhan (F1-Score `0,9420`, ROC-AUC `0,9903`) dengan waktu inferensi jauh lebih cepat dibanding LSTM, sementara **LSTM** meraih Recall tertinggi (`0,9307`), menunjukkan pentingnya mempertimbangkan *trade-off* antara performa dan efisiensi komputasi. |
 
 ### 8.4 Kontribusi Proyek
 
 **Manfaat praktis:**  
-[Jelaskan bagaimana proyek ini dapat digunakan di dunia nyata]
+Model klasifikasi yang dihasilkan dapat dimanfaatkan sebagai sistem penyaringan (*filtering*) atau moderasi komentar otomatis bagi kreator YouTube, pengelola akun media sosial, maupun moderator komunitas digital. Dengan waktu inferensi yang sangat cepat (**0,0946 detik**) dan *Precision* tinggi (**0,9724**), model **Random Forest (Tuned)** dapat diintegrasikan ke dalam *pipeline* API atau bot moderasi untuk menandai dan menyembunyikan komentar promosi judi online secara otomatis tanpa banyak memblokir komentar pengguna normal.
 
 **Kontribusi terhadap SDGs:**  
-[Jelaskan secara jujur dan terukur bagaimana hasil proyek mendukung target SDG yang dipilih (Bab 2.2), serta keterbatasan kontribusinya]
+Proyek ini berkontribusi secara tidak langsung terhadap **SDG 3 (*Good Health and Well-Being*) — Target 3.4** (meningkatkan kesehatan mental dan kesejahteraan) melalui upaya preventif di ruang digital. Secara terukur, model terbaik mampu mendeteksi konten promosi judi online dengan **F1-Score 0,9420** dan **Recall 0,9134** (serta hingga **0,9307** pada LSTM), sehingga berpotensi mengurangi paparan iklan perjudian yang dapat memicu perilaku adiktif di masyarakat.  
+Meski demikian, kontribusi ini memiliki beberapa keterbatasan: model hanya menganalisis teks (belum memproses konten gambar atau video), masih rentan terhadap penyamaran ejaan baru yang sangat ekstrem atau komentar yang terlalu pendek, serta hanya berfungsi sebagai alat bantu teknis penyaringan konten—bukan solusi tunggal untuk mengatasi kecanduan judi tanpa dukungan edukasi dan regulasi.
 
 **Pembelajaran yang didapat:**  
-[Jelaskan apa yang Anda pelajari dari proyek ini]
+Melalui proyek ini, tim mempelajari penerapan alur kerja *Machine Learning Lifecycle* (**L–M–O–P**) secara utuh dan sistematis. Beberapa poin penting yang dipelajari meliputi pentingnya pembersihan *noise* teks khas media sosial (normalisasi `NFKC`, konversi *leetspeak*, dan deduplikasi) sebelum *data splitting* untuk mencegah *data leakage*, pemahaman mengenai *trade-off* antara model *ensemble* berbasis TF-IDF (Random Forest) dan *deep learning* sekuensial (LSTM) pada dataset berukuran menengah, serta cara mendiagnosis *overfitting* dan melakukan optimasi model secara terukur.
 
 ---
 
