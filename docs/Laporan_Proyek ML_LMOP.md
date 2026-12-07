@@ -911,13 +911,13 @@ Jelaskan minimal **satu** iterasi perbaikan berdasarkan hasil evaluasi:
 ### 8.1 Kesimpulan Utama
 
 **Model Terbaik:**  
-[Sebutkan model terbaik berdasarkan evaluasi]
+[Sebutkan model terbaik berdasarkan evaluasi ? Model Deep Learning (LSTM) (lstm_gambling_final) merupakan model terbaik pada eksperimen ini, dengan capaian Accuracy 0,9567 (95,67%), Precision 0,9643, Recall 0,9310, F1-Score 0,9474, dan ROC-AUC 0,9838 (catatan: pastikan kembali apakah evaluasi akhir pada laporanmu menggunakan validation set 554 sampel atau test set, serta bandingkan langsung dengan metrik Model 1 dan Model 2]
 
 **Alasan:**  
-[Jelaskan mengapa model tersebut lebih unggul]
+[Jelaskan mengapa model tersebut lebih unggul ? Arsitektur berbasis sequence dan LSTM mampu menangkap urutan kata serta konteks semantik pada teks pendek/media sosial yang sering menggunakan variasi ejaan, singkatan, maupun frasa promosi terselubung—sesuatu yang lebih sulit ditangkap oleh representasi bag-of-words / TF-IDF statis secara murni menunjukkan kemampuan pemisahan kelas yang sangat kuat antara teks promosi judi online dan non-promosi, dengan keseimbangan precision dan recall yang tinggi (F1-Score = 0,9474).]
 
 **Pencapaian Goals:**  
-[Apakah goals di Section 3.3 tercapai? Jelaskan]
+[Apakah goals di Section 3.3 tercapai? Jelaskan Target utama proyek untuk membuat model pendeteksi teks promosi judi online yang akurat dan alur kerjanya jelas direproduksi secara garis besar sudah tercapai. Seluruh tahapan mulai dari penyiapan data, pengolahan teks/tokenisasi, pelatihan model, hingga pencatatan hasil evaluasi sudah berjalan sesuai rencana.Sebagian besar target pada Section 3.3 telah tercapai,yaitu: (1) mengolah dataset promosi judi online menjadi data siap pakai; (2) membangun ketiga model klasifikasi (Naive Bayes, Random Forest, dan LSTM); (4–5) membandingkan performa ketiganya serta menetapkan LSTM sebagai model terbaik berdasarkan nilai F1-Score (0,9474) (didukung Accuracy 0,9567, Precision 0,9643, Recall 0,9310, dan ROC-AUC 0,9838); dan (6) menyediakan model klasifikasi teks untuk membantu identifikasi konten promosi judi online.]
 
 ### 8.2 Key Insights
 
