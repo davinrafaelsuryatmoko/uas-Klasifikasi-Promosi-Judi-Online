@@ -843,10 +843,11 @@ Model: "lstm_gambling_final"
 **Metrik:**
 
 ```
-- Accuracy: 0.89
-- Precision: 0.88
-- Recall: 0.90
-- F1-Score: 0.89
+- Accuracy: 0.9567
+- Precision: 0.9643
+- Recall: 0.9310
+- F1-Score: 0.9474
+- ROC-AUC 0.9838
 ```
 
 **Confusion Matrix / Visualization:**  
