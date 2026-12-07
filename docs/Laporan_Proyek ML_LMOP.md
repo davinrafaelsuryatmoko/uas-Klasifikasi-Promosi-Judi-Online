@@ -877,22 +877,22 @@ Model: "lstm_gambling_final"
 **Interpretasi:**
 
 1. **Model Terbaik:**  
-   [Sebutkan model mana yang terbaik dan mengapa]
+   [Sebutkan model mana yang terbaik dan mengapa Model final model_lstm_final.keras menjadi yang paling unggul di eksperimen ini karena mendapatkan F1-Score tertinggi (0.9474) dengan akurasi 0.9567 (95,67%) dan waktu latih 25,43 detik (12 epoch). Artinya, model ini cukup andal membedakan teks promosi judi online dan teks biasa.]
 
 2. **Perbandingan dengan Baseline:**  
-   [Jelaskan peningkatan performa dari baseline ke model lainnya]
+   [Jelaskan peningkatan performa dari baseline ke model lainnya Kalau dibandingkan dengan variasi pengaturan LSTM lain di eksperimen, model_lstm_final.keras paling seimbang. Misalnya, pada Exp-2 (saat learning rate diturunkan dan dropout dinaikkan), model jadi sangat hati-hati sehingga Precision-nya naik sampai 0.9904 (jarang salah tuduh), tapi Recall-nya turun jadi 0.8879 (lebih banyak promosi judi yang lolos). Sementara pada Exp-3 (batch size 64 dan learning rate lebih kecil), model belajarnya lebih lambat dan dan skornya sedikit di bawah model_lstm_final.keras]
 
 3. **Trade-off:**  
-   [Jelaskan trade-off antara performa vs kompleksitas vs waktu training]
+   [Jelaskan trade-off antara performa vs kompleksitas vs waktu training Model LSTM ini punya 2.025.413 parameter (mayoritas di lapisan embedding dan LSTM). Untungnya, model bisa membaca urutan kata dalam kalimat sehingga lebih peka konteks dibanding model sederhana. Rugi-ruginya, jumlah parameter yang cukup besar membuat proses latih dan komputasinya lebih berat dibanding model ringan seperti regresi atau pohon keputusan.]
 
 4. **Error Analysis:**  
-   [Jelaskan jenis kesalahan yang sering terjadi, kasus yang sulit diprediksi]
+   [Jelaskan jenis kesalahan yang sering terjadi, kasus yang sulit diprediksi Dari hasil validasi (Precision 0.9643, Recall 0.9310), model sedikit lebih sering melewatkan konten judi online (False Negative sekitar 6,9%) dibanding salah menandai teks normal sebagai judi (False Positive sekitar 3,57%). Di kasus nyata, hal ini sering terjadi karena pelaku promosi judi mengubah ejaan atau simbol (misalnya menyisipkan spasi atau angka) agar tidak terbaca kosakata umum, atau karena kalimatnya terlalu pendek sehingga kurang konteks]
 
 5. **Overfitting/Underfitting & Generalization Gap:**  
-   [Bandingkan performa train vs validation vs test; analisis apakah model overfitting atau underfitting]
+   [Bandingkan performa train vs validation vs test; analisis apakah model overfitting atau underfitting Saat dilatih sampai 12 epoch, nilai training loss turun terus sampai 0.0055 (akurasi latih 0.9982), tetapi validation loss paling bagus ada di Epoch 2 (0.1455) lalu naik lagi setelahnya hingga 0.2730. Ini artinya kalau model terus dilatih terlalu lama, ia cenderung menghafal data latih (overfitting) dan kurang general pada data baru. Untungnya, ModelCheckpoint otomatis menyimpan bobot terbaik ke model_lstm_final.keras dari Epoch 2, sehingga hasil akhirnya tetap terjaga.]
 
 6. **Kesesuaian Inductive Bias:**  
-   [Apakah asumsi tiap model (Bab 6.x.2) terbukti sesuai dengan data? Jelaskan dengan bukti hasil]
+   [Apakah asumsi tiap model (Bab 6.x.2) terbukti sesuai dengan data? Jelaskan dengan bukti hasil LSTM memang dirancang untuk data berurutan (sekuensial) seperti kalimat, di mana urutan kata memengaruhi makna. Itu sebabnya model cepat menangkap pola pada 2–3 epoch awal dan mencapai ROC-AUC tinggi (0.9838 pada model_lstm_final.keras).]
 
 ### 7.5 Umpan Balik Lifecycle (Iterasi L → M → O)
 
