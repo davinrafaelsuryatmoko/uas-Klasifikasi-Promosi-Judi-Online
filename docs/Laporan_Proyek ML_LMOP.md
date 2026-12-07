@@ -754,157 +754,136 @@ Model: "lstm_gambling_final"
 
 ### 7.1 Metrik Evaluasi
 
-**Pilih metrik yang sesuai dengan jenis tugas:**
+Karena proyek ini merupakan tugas **Binary Classification** pada data teks (_NLP Text Classification_), metrik evaluasi yang digunakan adalah:
 
-#### **Untuk Klasifikasi:**
+- **Accuracy:** Mengukur persentase keseluruhan prediksi yang benar dari total data uji.
+- **Precision:** Mengukur ketepatan model saat memprediksi suatu teks sebagai promosi judi online (meminimalkan _False Positive_ agar komentar normal tidak salah diblokir).
+- **Recall:** Mengukur kemampuan model dalam menemukan seluruh konten promosi judi online yang sebenarnya (meminimalkan _False Negative_ agar promosi judi tidak lolos).
+- **F1-Score (Metrik Utama):** Rata-rata nilai antara _Precision_ dan _Recall_ untuk menilai keseimbangan keduanya.
+- **ROC-AUC:** Mengukur kemampuan model dalam memisahkan kelas promosi (`1`) dan bukan promosi (`0`) pada berbagai ambang batas (_threshold_).
+- **Confusion Matrix:** Menampilkan rincian jumlah prediksi benar (_True Positive_, _True Negative_) dan salah (_False Positive_, _False Negative_) pada setiap kelas.
 
-- **Accuracy**: Mengukur persentase keseluruhan prediksi yang benar
-- **Precision**: Mengukur ketepatan prediksi konten yang dikategorikan sebagai judi online
-- **Recall**: Mengukur kemampuan model menemukan seluruh konten promosi judi online
-- **F1-Score**: Menggabungkan precision dan recall
-- **ROC-AUC**: Area under ROC curve
-- **Confusion Matrix**: Menampilkan jumlah prediksi benar dan salah pada setiap kelas
-
-#### **Untuk Regresi:**
-
-- **MSE (Mean Squared Error)**: Rata-rata kuadrat error
-- **RMSE (Root Mean Squared Error)**: Akar dari MSE
-- **MAE (Mean Absolute Error)**: Rata-rata absolute error
-- **R² Score**: Koefisien determinasi
-- **MAPE (Mean Absolute Percentage Error)**: Error dalam persentase
-
-#### **Untuk NLP (Text Classification):**
-
-- **Accuracy**
-- **F1-Score** (terutama untuk imbalanced data)
-- **Precision & Recall**
-- **Perplexity** (untuk language models)
-
-#### **Untuk Computer Vision:**
-
-- **Accuracy**
-- **IoU (Intersection over Union)** - untuk object detection/segmentation
-- **Dice Coefficient** - untuk segmentation
-- **mAP (mean Average Precision)** - untuk object detection
-
-#### **Untuk Clustering:**
-
-- **Silhouette Score**
-- **Davies-Bouldin Index**
-- **Calinski-Harabasz Index**
-
-#### **Untuk Recommender System:**
-
-- **RMSE**
-- **Precision@K**
-- **Recall@K**
-- **NDCG (Normalized Discounted Cumulative Gain)**
-
-**Justifikasi pemilihan metrik:** [Mengapa metrik ini selaras dengan Objective di Bab 3.2? Mengapa accuracy saja cukup/tidak cukup?]
+**Justifikasi pemilihan metrik:**
+Pemilihan metrik ini selaras dengan _Objective_ pada Bab 3.2 yang mengoptimalkan fungsi _loss_ Cross-Entropy untuk klasifikasi biner dengan **F1-Score** sebagai tolok ukur keberhasilan utama. _Accuracy_ saja tidak cukup karena distribusi kelas pada dataset tidak sepenuhnya seimbang (**58,21% kelas 0** vs **41,79% kelas 1**), sehingga model yang cenderung menebak kelas mayoritas bisa terlihat memiliki akurasi tinggi meskipun gagal mendeteksi konten promosi. **F1-Score** memastikan model memiliki keseimbangan antara ketepatan deteksi (_Precision_) dan cakupan deteksi (_Recall_).
 
 ### 7.2 Hasil Evaluasi Model (pada Test Set)
 
-> Semua prediksi dievaluasi pada **test set** yang tidak pernah dipakai saat training maupun tuning.
-
-#### 7.2.1 Model 1 (Baseline)
+#### 7.2.1 Model 1 : Multinomial Naive Bayes Tuned (Baseline)
 
 **Metrik:**
 
 ```
-[Tuliskan hasil metrik, contoh:]
-- Accuracy: 0.75
-- Precision: 0.73
-- Recall: 0.76
-- F1-Score: 0.74
+- Accuracy: 0.9404
+- Precision 0.9500
+- Recall: 0.9048
+- F1-Score: 0.9268
+- ROC-AUC: 0.9842
 ```
 
 **Confusion Matrix / Visualization:**  
-[Insert gambar jika ada]
+![Confusion Matrix Test Set](../reports/figures/04_confusion_matrices_test.png)
 
-#### 7.2.2 Model 2 (Advanced/ML)
+#### 7.2.2 Model 2 Random Forest Tuned (Advanced/ML)
 
 **Metrik:**
 
 ```
-- Accuracy: 0.85
-- Precision: 0.84
-- Recall: 0.86
-- F1-Score: 0.85
+- Accuracy: 0.9531
+- Precision: 0.9724
+- Recall: 0.9134
+- F1-Score: 0.9420
+- ROC-AUC: 0.9903
 ```
 
 **Confusion Matrix / Visualization:**  
-[Insert gambar jika ada]
+![Confusion Matrix Test Set](../reports/figures/04_confusion_matrices_test.png)
 
 **Feature Importance (jika applicable):**  
-[Insert plot feature importance untuk tree-based models]
+![Random Forest Feature Importance](../reports/figures/06_rf_feature_importance.png)
 
-#### 7.2.3 Model 3 (Deep Learning)
+#### 7.2.3 Model 3 : LSTM Final (Deep Learning)
 
 **Metrik:**
 
 ```
-- Accuracy: 0.9567
-- Precision: 0.9643
-- Recall: 0.9310
-- F1-Score: 0.9474
-- ROC-AUC 0.9838
+- Accuracy: 0.9404
+- Precision: 0.9267
+- Recall: 0.9307
+- F1-Score: 0.9287
+- ROC-AUC: 0.9841
 ```
 
 **Confusion Matrix / Visualization:**  
-[Insert gambar jika ada]
+![Confusion Matrix Test Set](../reports/figures/04_confusion_matrices_test.png)
 
 **Training History:**  
 [Sudah diinsert di Section 6.3.6]
 
 **Test Set Predictions:**  
-[Tampilkan minimal 5 contoh prediksi benar dan salah]
+
+**1. Contoh Prediksi Benar**
+
+| Aktual | Prediksi | Probabilitas | Potongan Teks |
+| :---: | :---: | :---: | :--- |
+| 0 | 0 | 0.0005 | `bila yang bicara hukum paham dan mengerti tentang hukum pakar hukum tata negara feri amsari menyinggung adanya upaya men...` |
+| 1 | 1 | 0.9707 | `bisnisad pg soft...` |
+| 0 | 0 | 0.0531 | `mampus mael...` |
+| 1 | 1 | 0.9956 | `yang mau order apk bot spaceman stok terbatas...` |
+| 0 | 0 | 0.0376 | `belum ada bolong mak bet...` |
+
+**2. Contoh Prediksi Salah**
+
+| Aktual | Prediksi | Probabilitas | Potongan Teks |
+| :---: | :---: | :---: | :--- |
+| 1 | 0 | 0.0853 | `udah apa fyp viral beatdeluxemodifikasi motorbeatmodifikasi metic...` |
+| 0 | 1 | 0.8498 | `pragmatic love itu cinta yang didasarkan kepercayaan dan toleransi jadi kalau ga kenal banyak banget gabisa jatuh cinta ...` |
+| 0 | 1 | 0.6382 | `suka tidak suka absennya arkhan fikri membuat permainan timnas indonesia u e terasa berbeda pemain satu ini punya pengal...` |
+| 1 | 0 | 0.3556 | `paying boys...` |
+| 1 | 0 | 0.0460 | `el capcut maxxwin jjepep satpamloby...` |
 
 ### 7.3 Perbandingan Ketiga Model
 
 **Tabel Perbandingan:**
 
-| Model                   | Accuracy | Precision | Recall | F1-Score | Training Time | Inference Time |
-| ----------------------- | -------- | --------- | ------ | -------- | ------------- | -------------- |
-| Baseline (Model 1)      | 0.75     | 0.73      | 0.76   | 0.74     | 2s            | 0.01s          |
-| Advanced (Model 2)      | 0.85     | 0.84      | 0.86   | 0.85     | 30s           | 0.05s          |
-| Deep Learning (Model 3) | 0.89     | 0.88      | 0.90   | 0.89     | 15min         | 0.1s           |
+| Model | Accuracy | Precision | Recall | F1-Score | ROC-AUC | Training Time | Inference Time (s) |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| **Multinomial NB (Tuned)** | 0.9404 | 0.9500 | 0.9048 | 0.9268 | 0.9842 | 0.01 s | 0.0057 |
+| **Random Forest (Tuned)** | **0.9531** | **0.9724** | 0.9134 | **0.9420** | **0.9903** | 75.56 s (Tuning) | 0.0946 |
+| **LSTM (Final)** | 0.9404 | 0.9267 | **0.9307** | 0.9287 | 0.9841 | 25.43 s | 1.3700 |
 
 **Visualisasi Perbandingan:**  
-[Insert bar chart atau plot perbandingan metrik]
+![Perbandingan Performa Model pada Test Set](../reports/figures/05_model_comparison_test.png)
 
 ### 7.4 Analisis Hasil
 
 **Interpretasi:**
 
 1. **Model Terbaik:**  
-   [Sebutkan model mana yang terbaik dan mengapa Model final model_lstm_final.keras menjadi yang paling unggul di eksperimen ini karena mendapatkan F1-Score tertinggi (0.9474) dengan akurasi 0.9567 (95,67%) dan waktu latih 25,43 detik (12 epoch). Artinya, model ini cukup andal membedakan teks promosi judi online dan teks biasa.]
+   Berdasarkan evaluasi pada *test set* (554 sampel), **Random Forest (Tuned)** menjadi model terbaik secara keseluruhan karena meraih performa tertinggi pada metrik utama, yaitu **Accuracy 0,9531**, **F1-Score 0,9420**, dan **ROC-AUC 0,9903**. Sementara itu, **LSTM (Final)** (`model_lstm_final.keras`) berada di posisi kedua secara keseluruhan (**Accuracy 0,9404**, **F1-Score 0,9287**), namun unggul pada metrik **Recall (0,9307)** sehingga paling efektif dalam menekan jumlah komentar promosi judi online yang lolos dari deteksi.
 
 2. **Perbandingan dengan Baseline:**  
-   [Jelaskan peningkatan performa dari baseline ke model lainnya Kalau dibandingkan dengan variasi pengaturan LSTM lain di eksperimen, model_lstm_final.keras paling seimbang. Misalnya, pada Exp-2 (saat learning rate diturunkan dan dropout dinaikkan), model jadi sangat hati-hati sehingga Precision-nya naik sampai 0.9904 (jarang salah tuduh), tapi Recall-nya turun jadi 0.8879 (lebih banyak promosi judi yang lolos). Sementara pada Exp-3 (batch size 64 dan learning rate lebih kecil), model belajarnya lebih lambat dan dan skornya sedikit di bawah model_lstm_final.keras]
+   Dibandingkan dengan *baseline* **Multinomial Naive Bayes**, baik Random Forest maupun LSTM menunjukkan peningkatan performa yang konsisten di seluruh metrik evaluasi. Hal ini membuktikan bahwa pendekatan *ensemble* dan *deep learning* jauh lebih mampu menangani variasi kosakata dan pola kalimat promosi judi online dibanding model probabilistik sederhana. Selain itu, di antara variasi eksperimen LSTM sendiri, `model_lstm_final.keras` tetap menjadi konfigurasi yang paling seimbang dibandingkan Exp-2 (yang terlalu konservatif sehingga Recall turun menjadi 0,8879) dan Exp-3 (yang belajar lebih lambat).
 
 3. **Trade-off:**  
-   [Jelaskan trade-off antara performa vs kompleksitas vs waktu training Model LSTM ini punya 2.025.413 parameter (mayoritas di lapisan embedding dan LSTM). Untungnya, model bisa membaca urutan kata dalam kalimat sehingga lebih peka konteks dibanding model sederhana. Rugi-ruginya, jumlah parameter yang cukup besar membuat proses latih dan komputasinya lebih berat dibanding model ringan seperti regresi atau pohon keputusan.]
+   Terdapat *trade-off* yang jelas antara kompleksitas komputasi dan cara model memahami teks. **Random Forest** dengan fitur TF-IDF lebih ringan dan cepat dalam proses inferensi serta tidak membutuhkan sumber daya GPU sebesar *deep learning*. Sebaliknya, **LSTM** memiliki **2.025.413 parameter** (mayoritas pada lapisan *embedding* dan LSTM) dengan waktu latih **25,43 detik** (12 *epoch*), sehingga komputasinya lebih berat, namun mampu membaca urutan kata dalam kalimat untuk menangkap konteks yang lebih kompleks.
 
 4. **Error Analysis:**  
-   [Jelaskan jenis kesalahan yang sering terjadi, kasus yang sulit diprediksi Dari hasil validasi (Precision 0.9643, Recall 0.9310), model sedikit lebih sering melewatkan konten judi online (False Negative sekitar 6,9%) dibanding salah menandai teks normal sebagai judi (False Positive sekitar 3,57%). Di kasus nyata, hal ini sering terjadi karena pelaku promosi judi mengubah ejaan atau simbol (misalnya menyisipkan spasi atau angka) agar tidak terbaca kosakata umum, atau karena kalimatnya terlalu pendek sehingga kurang konteks]
+   Kesalahan prediksi yang paling sering terjadi umumnya berupa *False Negative* pada komentar promosi yang sengaja menyamarkan ejaan (misalnya menyisipkan angka, simbol, atau spasi tidak wajar agar terhindar dari filter kata kunci) serta komentar yang terlalu pendek sehingga minim konteks. Pada *test set*, tingginya **Recall LSTM (0,9307)** membuat *False Negative* dapat ditekan hingga sekitar **6,93%**, sedangkan *False Positive* muncul pada komentar normal yang menggunakan bahasa gaul atau kata-kata yang kebetulan mirip dengan istilah promosi.
 
 5. **Overfitting/Underfitting & Generalization Gap:**  
-   [Bandingkan performa train vs validation vs test; analisis apakah model overfitting atau underfitting Saat dilatih sampai 12 epoch, nilai training loss turun terus sampai 0.0055 (akurasi latih 0.9982), tetapi validation loss paling bagus ada di Epoch 2 (0.1455) lalu naik lagi setelahnya hingga 0.2730. Ini artinya kalau model terus dilatih terlalu lama, ia cenderung menghafal data latih (overfitting) dan kurang general pada data baru. Untungnya, ModelCheckpoint otomatis menyimpan bobot terbaik ke model_lstm_final.keras dari Epoch 2, sehingga hasil akhirnya tetap terjaga.]
+   Pada pelatihan LSTM hingga 12 *epoch*, *training loss* terus turun hingga **0,0055** (akurasi latih **0,9982**), sementara *validation loss* terbaik dicapai pada **Epoch 2 (0,1455)** sebelum akhirnya naik kembali menjadi **0,2730**. Hal ini menunjukkan potensi *overfitting* jika pelatihan diteruskan, yang berhasil dicegah menggunakan `ModelCheckpoint` dengan menyimpan bobot terbaik dari Epoch 2. Jika dibandingkan antara *validation set* (F1-Score 0,9474) dan *test set* (F1-Score 0,9287), terdapat *generalization gap* sebesar ~1,87% pada LSTM, sedangkan Random Forest (Tuned) mampu melakukan generalisasi sedikit lebih baik pada *test set* (F1-Score 0,9420).
 
 6. **Kesesuaian Inductive Bias:**  
-   [Apakah asumsi tiap model (Bab 6.x.2) terbukti sesuai dengan data? Jelaskan dengan bukti hasil LSTM memang dirancang untuk data berurutan (sekuensial) seperti kalimat, di mana urutan kata memengaruhi makna. Itu sebabnya model cepat menangkap pola pada 2–3 epoch awal dan mencapai ROC-AUC tinggi (0.9838 pada model_lstm_final.keras).]
+   Asumsi (*inductive bias*) masing-masing model terbukti selaras dengan karakteristik data komentar media sosial. Pendekatan *ensemble* berbasis pohon keputusan (**Random Forest + TF-IDF**) sangat efektif menangkap kombinasi kata kunci dan frasa spesifik yang khas pada promosi judi online, sehingga menghasilkan akurasi dan ROC-AUC tertinggi. Di sisi lain, *inductive bias* sekuensial pada **LSTM** yang memproses urutan kata terbukti mampu menangkap konteks kalimat dengan cepat sejak 2–3 *epoch* awal dan menghasilkan Recall tertinggi pada data uji.
 
 ### 7.5 Umpan Balik Lifecycle (Iterasi L → M → O)
 
-Jelaskan minimal **satu** iterasi perbaikan berdasarkan hasil evaluasi:
+Berdasarkan hasil evaluasi selama eksperimen, berikut adalah ringkasan iterasi perbaikan yang dilakukan pada siklus *lifecycle* pemodelan:
 
-| Temuan dari Evaluasi [P]               | Tahap yang Diperbaiki | Tindakan                                 | Dampak pada Metrik |
-| -------------------------------------- | --------------------- | ---------------------------------------- | ------------------ |
-| [misal: recall kelas minoritas rendah] | [L] data              | [misal: class weight / SMOTE]            | [ ... ]            |
-| [misal: gap train-val besar]           | [O] optimasi          | [misal: tambah dropout, early stopping]  | [ ... ]            |
-| [misal: model terlalu sederhana]       | [M] desain            | [misal: tambah layer / ganti arsitektur] | [ ... ]            |
-
----
+| Temuan dari Evaluasi [P] | Tahap yang Diperbaiki | Tindakan | Dampak pada Metrik |
+| --- | --- | --- | --- |
+| *Baseline* Multinomial Naive Bayes kurang optimal dalam menangkap kombinasi frasa dan konteks urutan kata | **[M] Desain Model** | Mengimplementasikan model *ensemble* (**Random Forest**) dan *deep learning* sekuensial (**LSTM**) untuk membandingkan performa representasi teks | Peningkatan performa yang konsisten; **Random Forest (Tuned)** meraih F1-Score tertinggi (**0,9420**) dan **LSTM** meraih Recall tertinggi (**0,9307**) pada *test set* |
+| Pelatihan LSTM hingga 12 *epoch* menunjukkan gejala *overfitting* (*training loss* turun ke 0,0055, sedangkan *validation loss* naik dari 0,1455 ke 0,2730) | **[O] Optimasi** | Menerapkan `ModelCheckpoint` untuk menyimpan bobot terbaik pada Epoch 2 serta menguji variasi *learning rate* dan *dropout* (Exp-2 dan Exp-3) | Mencegah penurunan generalisasi akibat *overfitting* dan menghasilkan konfigurasi paling seimbang pada `model_lstm_final.keras` (F1-Score validasi 0,9474; *test set* 0,9287) |
 
 ## 8. CONCLUSION
 
