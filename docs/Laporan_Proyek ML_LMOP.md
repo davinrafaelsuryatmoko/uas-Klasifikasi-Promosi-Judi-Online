@@ -989,27 +989,51 @@ Saran pengembangan untuk proyek selanjutnya:
 
 ```
 project/
-├── data/                 # [L] dataset (jangan upload jika besar)
-│   ├── raw
-│   │    ├── hf_dataset.csv
-│   │    ├── youtube_comments.csv
-│   ├── processed
-│   │    ├── test.csv
-│   │    ├── train.csv
-│   │    ├── val.csv
-├── docs/
+├── data/                                    # [L] dataset
+│   ├── processed/
+│   │   ├── test.csv
+│   │   ├── train.csv
+│   │   └── val.csv
+│   └── raw/
+│       ├── hf_dataset.csv
+│       └── youtube_comments.csv
+├── docs/                                    # dokumentasi & laporan proyek
 │   ├── 09_LAMPIRAN_B.md
-│   ├── Laporan_Proyek ML_LMOP.md
-├── notebooks/
-│   ├── 01_learning_problem_eda.ipynb      # [L]
-│   ├── 02_data_preparation.ipynb          # [L]
-│   ├── 03_model_design_baseline_ml.ipynb  # [M]
-│   ├── 04_deep_learning_optimization.ipynb# [M+O]
-│   └── 05_evaluation_comparison.ipynb     # [P]
-├── models/               # model tersimpan
-├── reports/figures/
-├── requirements.txt
-└── README.md
+│   └── Laporan_Proyek ML_LMOP.md
+├── models/                                  # model & artefak tersimpan
+│   ├── lstm_model_summary.txt
+│   ├── lstm_tokenizer.joblib
+│   ├── lstm_training_plots.png
+│   ├── model_lstm_final.keras
+│   ├── model_lstm_initial.keras
+│   ├── model_nb_baseline.joblib
+│   ├── model_nb_tuned.joblib
+│   ├── model_rf_tuned.joblib
+│   └── tfidf_vectorizer.joblib
+├── notebooks/                               # eksperimen per tahap lifecycle
+│   ├── 01_learning_problem_eda.ipynb        # [L]
+│   ├── 02_data_preparation.ipynb            # [L]
+│   ├── 03_model_design_advanced_ml.ipynb    # [M]
+│   ├── 03_model_design_baseline_ml.ipynb    # [M]
+│   ├── 04_deep_learning_design.ipynb        # [M]
+│   ├── 04_tuning_advanced_ml.ipynb          # [O]
+│   ├── 04_tuning_baseline_ml.ipynb          # [O]
+│   ├── 05_deep_learning_optimization.ipynb  # [O]
+│   └── 05_evaluation_comparison.ipynb       # [P]
+├── reports/
+│   └── figures/                             # visualisasi hasil EDA & evaluasi
+│       ├── 01_class_distribution_platform.png
+│       ├── 01_class_distribution_platform_old.png
+│       ├── 02_word_length_distribution.png
+│       ├── 02_word_length_distribution_old.png
+│       ├── 03_top_ngrams_comparison.png
+│       ├── 03_top_ngrams_comparison_old.png
+│       ├── 04_confusion_matrices_test.png
+│       ├── 05_model_comparison_test.png
+│       └── 06_rf_feature_importance.png
+├── .gitigonore
+├── README.md
+└── requirements.txt
 ```
 
 ### 10.2 Environment & Dependencies
@@ -1117,13 +1141,13 @@ Referensi resmi: [Transforming our world: the 2030 Agenda for Sustainable Develo
 | Nama / NIM                                               | Alan Herva Ikhsan Saputra (244311001) dan Davin Rafael Suryatmoko (244311007)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
 | Judul ide                                                | Klasifikasi Teks Promosi Judi Online Berbahasa Indonesia pada Media Sosial dan Komentar YouTube Menggunakan Machine Learning dan Deep Learning                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
 | SDG & target yang dipilih                                | SDG 3 – Good Health and Well-Being (Kehidupan Sehat dan Sejahtera), Target 3.4. Proyek ini diharapkan dapat mendukung upaya mengurangi paparan konten promosi judi online yang berpotensi berdampak buruk terhadap kesehatan mental dan kesejahteraan masyarakat.                                                                                                                                                                                                                                                                                                                                     |
-| Masalah nyata yang diangkat                              | Promosi judi online masih banyak ditemukan di media sosial dan kolom komentar YouTube dengan berbagai variasi penulisan kalimat. Banyaknya konten tersebut membuat proses identifikasi secara manual membutuhkan waktu dan tenaga. Oleh karena itu, diperlukan model Machine Learning dan Deep Learning yang dapat membantu mengklasifikasikan teks promosi judi online dan bukan promosi secara otomatis.                                                                                                                                                                                            |
-| Tugas ML (Target & jenis tugas)                          | Target: Kolom `label`, dengan nilai `1` = promosi judi online dan `0` = bukan promosi judi online. Jenis tugas: _Supervised Learning – Binary Classification_ (klasifikasi dua kelas).                                                                                                                                                                                                                                                                                                                                                                                                                |
-| Objective & metrik utama                                 | Meminimalkan kesalahan prediksi menggunakan fungsi loss _Cross-Entropy_ dan membandingkan performa tiga model klasifikasi teks. Metrik utama: F1-Score. Metrik pendukung: Accuracy, Precision, Recall, dan Confusion Matrix.                                                                                                                                                                                                                                                                                                                                                                          |
-| Dataset (sumber, URL, ukuran, jenis data)                | 1. _Indonesian Online Gambling Promotion Multimodal Dataset_ (Sumber: Hugging Face – `0xRafie`, URL: https://huggingface.co/datasets/0xRafie/indonesian-gambling-multimodal-dataset, Ukuran: 5.028 data dari platform Facebook, TikTok, dan X, Jenis data: Teks berbahasa Indonesia dan gambar). <br> 2. _YouTube Comments Gambling Dataset_ (Sumber: Hasil _crawling_ mandiri komentar YouTube berbahasa Indonesia, Ukuran: 6.219 data, Jenis data: Teks berbahasa Indonesia). <br> Total keseluruhan setelah digabung berjumlah 11.247 data berlabel biner.                                         |
-| Rencana tiga model (baseline / advanced / deep learning) | 1. Baseline: Multinomial Naive Bayes. <br> 2. Advanced: Random Forest. <br> 3. Deep Learning: Long Short-Term Memory (LSTM). <br> Ketiga model akan dilatih dan dibandingkan menggunakan data pengujian (_test set_) dan metrik evaluasi yang sama.                                                                                                                                                                                                                                                                                                                                                   |
-| Risiko & pertimbangan etika (bias, privasi)              | Dataset memiliki kemungkinan bias karena berasal dari beberapa platform media sosial dan kolom komentar YouTube dengan gaya bahasa yang beragam (singkatan, bahasa tidak baku, simbol, dan karakter Unicode). Untuk menjaga privasi, penelitian hanya menggunakan teks konten untuk kepentingan akademik dan tidak mengumpulkan maupun mengidentifikasi identitas pemilik akun.                                                                                                                                                                                                                       |
-| Referensi awal (minimal 2)                               | 1. Riza, F. J. M., Guntara, R. G., & Nugraha, M. R. (2025). Implementasi Algoritma Naive Bayes untuk Filtrasi Spam Komentar Judi Online pada YouTube. _Indonesian Journal of Digital Business_, 5(2), 411–423. https://doi.org/10.17509/ijdb.v5i2.88641 <br> 2. Pratama, M. L. A., Yusuf, M. E., Ramdhani, M. R., Fathoni, & Ibrahim, A. (2026). Deteksi dan Klasifikasi Konten Promosi Judi Online pada Media Sosial YouTube Menggunakan Pendekatan Natural Language Processing dan Machine Learning. _JATI (Jurnal Mahasiswa Teknik Informatika)_, 10(3). https://doi.org/10.36040/jati.v10i3.18440 |
+| Masalah nyata yang diangkat                              | Promosi judi online marak ditemukan di media sosial dan kolom komentar YouTube dengan beragam variasi penulisan, istilah samaran, singkatan, maupun simbol. Volume konten yang besar membuat identifikasi manual tidak efisien, sehingga dibutuhkan sistem klasifikasi teks berbasis Machine Learning dan Deep Learning yang terstruktur dan dapat direproduksi untuk membedakan teks promosi judi online (1) dan non-promosi (0).                                                                                                                                                                                            |
+| Tugas ML (Target & jenis tugas)                          | Target: Kolom label biner (1 = promosi judi online, 0 = bukan promosi judi online).Jenis tugas: Supervised Learning – Binary Text Classification (klasifikasi biner pada data teks).                                                                                                                                                                                                                                                                                                                                                                                                                |
+| Objective & metrik utama                                 |Membangun, mengoptimalkan, dan membandingkan model klasifikasi teks pada alur siklus LMOP (Learning Problem, Model Design, Optimization, Predict & Evaluate) menggunakan artefak data (train.csv, val.csv, test.csv) serta model tersimpan (model_nb_baseline.joblib, model_nb_tuned.joblib, model_rf_tuned.joblib, dan model_lstm_final.keras).Metrik utama: F1-Score (dengan capaian model LSTM terbaik pada evaluasi validation set 554 sampel sebesar 0,9474, didukung Accuracy 0,9567, Precision 0,9643, Recall 0,9310, dan ROC-AUC 0,9838; pastikan mencantumkan hasil test set akhir dari 05_evaluation_comparison.ipynb bila sudah final).                                                                                                                                                                                                                                                                                                                                                                          |
+| Dataset (sumber, URL, ukuran, jenis data)                | 1. Indonesian Online Gambling Promotion Multimodal Dataset — Sumber: Hugging Face (0xRafie), URL: [https://huggingface.co/datasets/0xRafie/indonesian-gambling-multimodal-dataset] , ukuran: 5.028 data (dari platform Facebook, TikTok, dan X), jenis data: teks berbahasa Indonesia dan gambar (pada proyek ini dimanfaatkan data teksnya, disimpan di data/raw/hf_dataset.csv).2. YouTube Comments Gambling Dataset — Sumber: crawling mandiri komentar YouTube berbahasa Indonesia, ukuran: 6.219 data, jenis data: teks berbahasa Indonesia (data/raw/youtube_comments.csv).Total gabungan awal berjumlah 11.247 data berlabel biner, yang kemudian melalui tahapan data preparation (02_data_preparation.ipynb) dan dipisahkan menjadi train.csv, val.csv, dan test.csv di folder data/processed/.                                         |
+| Rencana tiga model (baseline / advanced / deep learning) |1. Baseline: Multinomial Naive Bayes dengan fitur TF-IDF (model_nb_baseline.joblib dan hasil tuning model_nb_tuned.joblib dengan tfidf_vectorizer.joblib), 2. Advanced ML: Random Forest dengan fitur TF-IDF (model_rf_tuned.joblib), 3. Deep Learning: Long Short-Term Memory (model_lstm_final.keras beserta lstm_tokenizer.joblib dan checkpoint terbaik pada Epoch 2, val_loss = 0,1455). Seluruh model dievaluasi dan dibandingkan menggunakan metrik yang seragam pada notebook evaluasi (05_evaluation_comparison.ipynb).                                                                                                                                                                                                                                                                                                                                                   |
+| Risiko & pertimbangan etika (bias, privasi)              | Dataset berpotensi mengandung bias domain maupun bahasa akibat perbedaan karakteristik sumber data (media sosial dan komentar YouTube), variasi slang/ejaan tidak baku, serta konteks ambigu (misalnya berita atau edukasi anti-judi online yang menyebut kata kunci terkait). Dari sisi privasi, pengolahan hanya difokuskan pada teks untuk keperluan akademik tanpa mengumpulkan, mengekspos, atau mengidentifikasi data pribadi maupun identitas pemilik akun.                                                                                                                                                                                                                       |
+| Referensi awal (minimal 2)                               | 1. Riza, F. J. M., Guntara, R. G., & Nugraha, M. R. (2025). Implementasi Algoritma Naive Bayes untuk Filtrasi Spam Komentar Judi Online pada YouTube. Indonesian Journal of Digital Business, 5(2), 411–423. [https://doi.org/10.17509/ijdb.v5i2.88641] ,2. Pratama, M. L. A., Yusuf, M. E., Ramdhani, M. R., Fathoni, & Ibrahim, A. (2026). Deteksi dan Klasifikasi Konten Promosi Judi Online pada Media Sosial YouTube Menggunakan Pendekatan Natural Language Processing dan Machine Learning. JATI (Jurnal Mahasiswa Teknik Informatika), 10(3). [https://doi.org/10.36040/jati.v10i3.18440] |
 
 **Kriteria persetujuan dosen:**
 
