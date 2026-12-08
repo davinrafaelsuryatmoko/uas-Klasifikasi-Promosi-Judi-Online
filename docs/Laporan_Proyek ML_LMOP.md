@@ -939,20 +939,20 @@ Saran pengembangan untuk proyek selanjutnya:
 
 **Data:**
 
-- [ ] Mengumpulkan lebih banyak data
-- [ ] Menambah variasi data
-- [ ] Feature engineering lebih lanjut
+- [x] Mengumpulkan lebih banyak data
+- [x] Menambah variasi data
+- [x] Feature engineering lebih lanjut
 
 **Model:**
 
-- [ ] Mencoba arsitektur DL yang lebih kompleks
+- [x] Mencoba arsitektur DL yang lebih kompleks
 - [ ] Hyperparameter tuning lebih ekstensif
-- [ ] Ensemble methods (combining models)
-- [ ] Transfer learning dengan model yang lebih besar
+- [x] Ensemble methods (combining models)
+- [x] Transfer learning dengan model yang lebih besar
 
 **Deployment:**
 
-- [ ] Membuat API (Flask/FastAPI)
+- [x] Membuat API (Flask/FastAPI)
 - [ ] Membuat web application (Streamlit/Gradio)
 - [ ] Containerization dengan Docker
 - [ ] Deploy ke cloud (Heroku, GCP, AWS)
@@ -960,8 +960,13 @@ Saran pengembangan untuk proyek selanjutnya:
 **Optimization:**
 
 - [ ] Model compression (pruning, quantization)
-- [ ] Improving inference speed
-- [ ] Reducing model size
+- [x] Improving inference speed
+- [x] Reducing model size
+
+**Catatan Penjelasan Pengembangan:**
+- **Data:** Penambahan jumlah dan variasi data diperlukan karena model LSTM cepat mengalami *overfitting* setelah Epoch 2 pada 4.429 sampel latih, serta masih terdapat kesalahan pada penyamaran ejaan ekstrem (seperti `maxxwin`) maupun teks sangat pendek. *Feature engineering* lanjutan juga dapat mencakup penanganan pemisah tanda baca (misalnya `g.a.c.o.r`) serta pemanfaatan fitur gambar (`image_path`) untuk klasifikasi multimodal.
+- **Model:** Arsitektur *Bidirectional LSTM* (Bi-LSTM) atau *transfer learning* menggunakan model bahasa Indonesia pra-latih (seperti IndoBERT) berpotensi memahami konteks ambigu secara lebih baik (misalnya kata *"pragmatic"* pada konteks non-judi). Selain itu, penggabungan (*ensemble*) antara **Random Forest** (unggul di *Precision* 0,9724) dan **LSTM** (unggul di *Recall* 0,9307) dapat dieksplorasi untuk meningkatkan keseimbangan deteksi.
+- **Deployment & Optimization:** Mengemas model terbaik (**Random Forest Tuned**) ke dalam REST API (`FastAPI`/`Flask`) agar  mendukung implementasi nyata sebagai bot moderasi komentar. Untuk model *deep learning* (`2.025.413` parameter / `7,73 MB` dengan waktu inferensi `1,3700 detik`), optimasi kecepatan inferensi dan ukuran model diperlukan agar lebih ringan saat dijalankan di lingkungan produksi.
 
 ---
 
@@ -969,7 +974,7 @@ Saran pengembangan untuk proyek selanjutnya:
 
 ### 10.1 GitHub Repository
 
-**Link Repository:** [URL GitHub Anda]
+**Link Repository:** [\[uas-Klasifikasi-Promosi-Judi-Online\]](https://github.com/davinrafaelsuryatmoko/uas-Klasifikasi-Promosi-Judi-Online/tree/master)
 
 **Repository harus berisi:**
 
@@ -985,13 +990,22 @@ Saran pengembangan untuk proyek selanjutnya:
 ```
 project/
 ├── data/                 # [L] dataset (jangan upload jika besar)
+│   ├── raw
+│   │    ├── hf_dataset.csv
+│   │    ├── youtube_comments.csv
+│   ├── processed
+│   │    ├── test.csv
+│   │    ├── train.csv
+│   │    ├── val.csv
+├── docs/
+│   ├── 09_LAMPIRAN_B.md
+│   ├── Laporan_Proyek ML_LMOP.md
 ├── notebooks/
 │   ├── 01_learning_problem_eda.ipynb      # [L]
 │   ├── 02_data_preparation.ipynb          # [L]
 │   ├── 03_model_design_baseline_ml.ipynb  # [M]
 │   ├── 04_deep_learning_optimization.ipynb# [M+O]
 │   └── 05_evaluation_comparison.ipynb     # [P]
-├── src/                  # script modular
 ├── models/               # model tersimpan
 ├── reports/figures/
 ├── requirements.txt
@@ -1000,35 +1014,26 @@ project/
 
 ### 10.2 Environment & Dependencies
 
-**Python Version:** [3.8 / 3.9 / 3.10 / 3.11]
+**Python Version:** 3.13.18
 
 **Main Libraries & Versions:**
 
-```
-numpy==1.24.3
-pandas==2.0.3
-scikit-learn==1.3.0
-matplotlib==3.7.2
-seaborn==0.12.2
-
-# Deep Learning Framework (pilih salah satu)
-tensorflow==2.14.0  # atau
-torch==2.1.0        # PyTorch
-
-# Additional libraries (sesuaikan)
-xgboost==1.7.6
-lightgbm==4.0.0
-opencv-python==4.8.0  # untuk computer vision
-nltk==3.8.1           # untuk NLP
-transformers==4.30.0  # untuk BERT, dll
+```text
+numpy==2.4.6
+pandas==2.2.3
+scikit-learn==1.6.1
+joblib==1.6.0
+tensorflow==2.21.0
+matplotlib==3.10.0
+seaborn==0.13.2
 ```
 
 ### 10.3 Reproducibility Checklist
 
-- [ ] Random seed ditetapkan (misal 42) di semua library
-- [ ] Notebook dapat dijalankan ulang dari awal sampai akhir
-- [ ] Test set tidak dipakai saat training/tuning
-- [ ] Versi library tercatat
+- [x] Random seed ditetapkan (misal 42) di semua library
+- [x] Notebook dapat dijalankan ulang dari awal sampai akhir
+- [x] Test set tidak dipakai saat training/tuning
+- [x] Versi library tercatat
 
 ---
 
