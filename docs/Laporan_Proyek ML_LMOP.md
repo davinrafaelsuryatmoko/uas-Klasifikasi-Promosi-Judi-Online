@@ -989,6 +989,9 @@ Saran pengembangan untuk proyek selanjutnya:
 
 ```
 project/
+├── app/                                     # aplikasi Streamlit
+│   ├── requirements.txt
+│   └── streamlit_app.py
 ├── data/                                    # [L] dataset
 │   ├── processed/
 │   │   ├── test.csv
